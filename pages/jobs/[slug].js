@@ -1,136 +1,27 @@
-// pages/jobs/[slug].js — dynamic job detail page. Exact same design as the
-// old static content-writer-intern page; the content now comes from the
-// shared DB (posts managed in the payroll admin → Website → Job Positions).
+// pages/jobs/[slug].js — one open role.
+//
+// The role comes from the shared DB (CRM → HR → Job Positions). The words and
+// photos every role shares come from the "job-detail" page record (CRM →
+// Website → Pages → Job page), and the questions from the careers FAQ set.
 // Long-form fields may be rich-text HTML (from the admin editor) or legacy
-// plain strings / arrays (seed data) — both render inside the existing
-// .job_description styles, so the look is unchanged. Empty sections are hidden.
+// plain strings / arrays (seed data); the pop-up renders both.
 import React from "react";
 import Topbar from "../../components/header/Header";
-import Footer from "../../components/footer/Footer";
 import Offcanvas from "../../components/header/Offcanvas";
-import Hero from "../../components/jobs/Hero";
-import ContentWriterForm from "../../components/jobs/internship/content-writer-form";
-import AtAGlance from "../../components/jobs/AtAGlance";
-import WhatWeOffer from "../../components/jobs/WhatWeOffer";
-import HowToApply from "../../components/jobs/HowToApply";
-import SooSocial from "../../components/home/SooSocial";
-import PageFaq from "../../components/PageFaq";
+import Footer from "../../components/footer/Footer";
+import JobPage from "../../components/jobs/detail/JobPage";
 import dbConnect from "../../utils/dbConnect";
 import JobPost from "../../models/JobPost";
 import { getPageFaq } from "../../utils/pageFaq";
+import { getSiteSections } from "../../utils/sitePageContent";
 
-const isHtml = (v) => typeof v === "string" && v.includes("<");
-const hasContent = (v) => {
-  if (Array.isArray(v)) return v.length > 0;
-  if (typeof v !== "string") return false;
-  return v.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim().length > 0;
-};
-
-// Paragraph field: rich HTML renders as-is (CSS targets .job_description p),
-// plain strings keep the original <p> markup.
-const Rich = ({ value, className }) =>
-  isHtml(value)
-    ? <div dangerouslySetInnerHTML={{ __html: value }} />
-    : <p className={className}>{value}</p>;
-
-// List field: rich HTML carries its own <ul>; legacy arrays keep the
-// original <ul><li> markup.
-const RichList = ({ value }) =>
-  Array.isArray(value) ? (
-    <ul>
-      {value.map((item, i) => (
-        <li key={i}>{item}</li>
-      ))}
-    </ul>
-  ) : (
-    <div dangerouslySetInnerHTML={{ __html: value }} />
-  );
-
-export default function JobDetail({ post, faq }) {
-  const year = new Date(post.createdAt).getFullYear();
-
+export default function JobDetail({ post, faq, sections }) {
   return (
-    <div className="bg-dark">
+    <div className="jobp-page">
       <Topbar />
       <Offcanvas />
-      <Hero />
-
-      <section className="job_description-section ptb-80">
-        <div className="container">
-          <div className="job_description pb-50">
-            <p className="date">/{year}</p>
-            <h1>{post.title}</h1>
-
-            <p className="info-text">
-              <span className="label text-white"><b>Job Title:</b></span> {post.title}
-              {post.jobType ? ` (${post.jobType})` : ""}
-            </p>
-            {post.location && (
-              <p className="info-text">
-                <span className="label text-white"><b>Job Location:</b></span> {post.location}
-              </p>
-            )}
-            {post.jobType && (
-              <p className="info-text">
-                <span className="label text-white"><b>Job Type:</b></span> {post.jobType}
-              </p>
-            )}
-            {post.experience && (
-              <p className="info-text">
-                <span className="label text-white"><b>Experience Level:</b></span> {post.experience}
-              </p>
-            )}
-            {post.qualification && (
-              <p className="info-text">
-                <span className="label text-white"><b>Qualification:</b></span> {post.qualification}
-              </p>
-            )}
-
-            {hasContent(post.aboutUs) && (
-              <>
-                <h2>About Us:</h2>
-                <Rich value={post.aboutUs} />
-              </>
-            )}
-
-            {hasContent(post.jobOverview) && (
-              <>
-                <h2>Job Overview:</h2>
-                <Rich value={post.jobOverview} />
-              </>
-            )}
-
-            {hasContent(post.responsibilities) && (
-              <>
-                <h2>Key Responsibilities:</h2>
-                <RichList value={post.responsibilities} />
-              </>
-            )}
-
-            {hasContent(post.requiredQualifications) && (
-              <>
-                <h2>Required Qualifications:</h2>
-                <RichList value={post.requiredQualifications} />
-              </>
-            )}
-
-          </div>
-        </div>
-      </section>
-
-      <AtAGlance />
-      <WhatWeOffer value={post.whatWeOffer} />
-      <HowToApply note={post.howToApply} />
-
-      <section className="job_description-section pb-80">
-        <div className="container">
-          <ContentWriterForm position={post.title} />
-        </div>
-      </section>
-
-      <SooSocial />
-      <PageFaq faq={faq} topClass="pt-80" variant="light" />
-
+      {/* Keyed so moving between two roles starts with an empty form. */}
+      <JobPage key={post.slug} post={post} faq={faq} sections={sections} />
       <Footer />
     </div>
   );
@@ -159,19 +50,53 @@ const RICH_FIELDS = [
   "responsibilities", "requiredQualifications", "whatWeOffer",
 ];
 
+// A rich field as plain lines, one per bullet or paragraph.
+const toLines = (v) =>
+  (Array.isArray(v) ? v.join("\n") : String(v || ""))
+    .replace(/<\/(li|p|div|h[1-6])>|<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+// What the short bands show when the CRM's own short fields are empty: the
+// role's existing long-form text, never an invented line.
+function withFallbacks(post) {
+  const words = RICH_FIELDS.flatMap((f) => toLines(post[f])).join(" ").split(/\s+/).length;
+  const firstLine = toLines(post.jobOverview)[0] || "";
+  return {
+    ...post,
+    lead: post.lead || firstLine.match(/^.*?[.!?](?=\s|$)/)?.[0] || firstLine,
+    tasks: post.tasks?.length
+      ? post.tasks.slice(0, 6)
+      : toLines(post.responsibilities).slice(0, 6).map((text) => ({ title: "", text })),
+    offerLines: toLines(post.whatWeOffer),
+    readMinutes: Math.max(1, Math.round(words / 200)),
+    // Formatted here so the server and the browser print the same date.
+    posted: new Date(post.createdAt).toLocaleDateString("en-GB", {
+      day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata",
+    }),
+  };
+}
+
 export async function getServerSideProps({ params }) {
   try {
     await dbConnect();
     const post = await JobPost.findOne({ slug: params.slug, status: "open" }).lean();
     if (!post) return { notFound: true };
     for (const f of RICH_FIELDS) post[f] = unwrapRich(post[f]);
-    return {
-      props: {
-        post: JSON.parse(JSON.stringify(post)),
-        // Every role shares the careers FAQ set (Website → FAQs → career).
-        faq: await getPageFaq("career"),
-      },
-    };
+    const [faq, sections] = await Promise.all([
+      // Every role shares the careers FAQ set (Website → FAQs → career).
+      getPageFaq("career"),
+      getSiteSections("job-detail"),
+    ]);
+    return { props: { post: JSON.parse(JSON.stringify(withFallbacks(post))), faq, sections } };
   } catch {
     return { notFound: true };
   }

@@ -14,6 +14,7 @@
 // the page's rhythm stay shared with the rails below it.
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { caseStudyImage } from "../../utils/caseStudyImage";
 
 // How long a study stays open before the next one comes round.
 const AUTO_INTERVAL = 5000;
@@ -23,7 +24,7 @@ const CASES = [
     name: "Tourwatchout",
     logo: "/assets/images/our-work/1.webp",
     hero: "/assets/images/our-work/1.webp",
-    href: "/our-work/tourwatchout",
+    href: "/case-study/tourwatchout",
     title: ["Paid Search Strategy Delivers ", "+28% Revenue Boost", " With Decreased Ad Spend."],
     body:
       "We utilized tROAS bidding and Enhanced Conversions, and expanded into Performance Max for growth, but also selectively leveraged Standard Shopping campaigns to allocate spend for under-performing product categories in a profit-driving ad placement.",
@@ -32,7 +33,7 @@ const CASES = [
     name: "Ragee Makeup",
     logo: "/assets/images/our-work/2.webp",
     hero: "/assets/images/our-work/2.webp",
-    href: "/our-work/ragee-makeup",
+    href: "/case-study",
     title: ["Creative Testing Lifts Bookings ", "+245% On The Same Budget", "."],
     body:
       "A month of short-form angles run against one another until three of them earned the spend. The winners moved to the top of the funnel, the rest were retired, and the cost of a booked seat fell while the calendar filled.",
@@ -41,7 +42,7 @@ const CASES = [
     name: "Colomoto",
     logo: "/assets/images/our-work/3.webp",
     hero: "/assets/images/our-work/3.webp",
-    href: "/our-work/colomoto",
+    href: "/case-study/colomoto",
     title: ["Search And Landing Pages Cut ", "Cost Per Lead By 41%", "."],
     body:
       "Search terms cleaned weekly, negatives written from the data rather than from a template, and a landing page per service instead of one page asked to answer every question. The enquiries that arrived were the ones worth calling.",
@@ -50,7 +51,7 @@ const CASES = [
     name: "Sapphire Auditorium",
     logo: "/assets/images/our-work/4.webp",
     hero: "/assets/images/our-work/4.webp",
-    href: "/our-work/sapphire-auditorium",
+    href: "/case-study/sapphire-auditorium",
     title: ["Tracking Fixed First, Then ", "3.2x Return On Ad Spend", "."],
     body:
       "Server side tracking and a conversion that matched a real enquiry, so the platform finally optimised towards the right event. Nothing about the budget changed; the machine simply stopped buying the wrong people.",
@@ -63,10 +64,11 @@ const CASES = [
 function fromRecord(doc) {
   const home = doc.home || {};
   const heading = home.heading || {};
+  const image = caseStudyImage(doc);
   return {
     name: doc.brandName,
-    logo: doc.brandLogo || home.image,
-    hero: home.image || doc.brandLogo,
+    logo: image,
+    hero: image,
     href: `/case-study/${doc.slug}`,
     title: [heading.lead || "", heading.accent || "", heading.tail || ""],
     body: home.body || "",

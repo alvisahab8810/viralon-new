@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 /*
  * "Brands We Have Built" -- three full-bleed marquee rows under the heading.
@@ -110,10 +111,45 @@ function renderWorkSlide(slide) {
 // there is no wrapper to colour here any more: the row just places the
 // artwork. They export at 315x284, which is the same 1.11 ratio as the 210x189
 // box they sit in, so they scale down whole and nothing is cropped.
-const BRANDS = Array.from(
-  { length: 9 },
-  (_, i) => "/assets/others/the-work/brands/" + (i + 1) + ".png"
-);
+//
+// A tile with a link opens that brand's case study; one without stays a plain
+// picture. The four without a link have no case study published yet.
+const BRANDS = [
+  "/case-study/champion-tutors",
+  "/case-study/colomoto",
+  "/case-study/tourwatchout",
+  "/case-study/episoul",
+  "", // Kenvara
+  "", // Mum's Baking
+  "", // Grataste
+  "/case-study/one-prime-studios",
+  "", // Just Weds
+].map((href, i) => ({
+  img: "/assets/others/the-work/brands/" + (i + 1) + ".png",
+  href,
+}));
+
+// "/case-study/one-prime-studios" -> "one prime studios", the link's name for
+// screen readers, since the tile itself is only a picture.
+const nameFrom = (href) =>
+  href.split(/[?#]/)[0].split("/").filter(Boolean).pop()?.replace(/-/g, " ") || href;
+
+// `focusable` is true for one set of tiles only, so the keyboard does not walk
+// through every repeat of the same logo.
+function renderBrand({ img, href }, focusable) {
+  const tile = <img className="bm-brand" src={img} alt="" loading="lazy" />;
+  if (!href) return tile;
+  return (
+    <Link
+      href={href}
+      className="bm-brand-link"
+      aria-label={nameFrom(href)}
+      tabIndex={focusable ? undefined : -1}
+    >
+      {tile}
+    </Link>
+  );
+}
 
 // One copy of a row has to be at least as wide as the widest screen it will
 // run on, or the tail of the first copy clears the frame before the second
@@ -139,7 +175,7 @@ function Row({ items, reverse, duration, className, renderItem }) {
               key={(isCopy ? "b" : "a") + i}
               aria-hidden={isCopy ? "true" : undefined}
             >
-              {renderItem(item)}
+              {renderItem(item, i, isCopy)}
             </div>
           ))
         )}
@@ -159,7 +195,7 @@ export default function BrandsBuilt({ d = {} }) {
   // because reverse() mutates.
   const rowTwo = rowTwoOwn.concat(rowOne.slice().reverse());
   const brands = d.brands?.length
-    ? d.brands.map((b) => b.img).filter(Boolean)
+    ? d.brands.filter((b) => b.img)
     : BRANDS;
 
   return (
@@ -193,9 +229,9 @@ export default function BrandsBuilt({ d = {} }) {
           reverse={false}
           duration="38s"
           className="bm-row-brands"
-          renderItem={(src) => (
-            <img className="bm-brand" src={src} alt="" loading="lazy" />
-          )}
+          renderItem={(brand, i, isCopy) =>
+            renderBrand(brand, !isCopy && i < brands.length)
+          }
         />
       </div>
     </section>

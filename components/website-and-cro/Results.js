@@ -28,7 +28,7 @@ const CARDS = [
     body: "lower cost per qualified enquiry in one season",
     client: "Tourwatchout",
     img: "/assets/others/the-work/paid-ads/img1-trim.png",
-    href: "/our-work",
+    href: "/case-study/tourwatchout",
   },
   {
     kicker: "Automotive · Car Care",
@@ -36,7 +36,7 @@ const CARDS = [
     body: "cost per booked job, down from Rs 10,000",
     client: "Colomoto",
     img: "/assets/others/the-work/paid-ads/img2.png",
-    href: "/our-work",
+    href: "/case-study/colomoto",
   },
   {
     kicker: "Real Estate · NCR",
@@ -44,7 +44,7 @@ const CARDS = [
     body: "lower cost per qualified site visit, same budget",
     client: "Rajpreet Infra",
     img: "/assets/others/the-work/paid-ads/img3.png",
-    href: "/our-work",
+    href: "/case-study/rajpreet-infra",
   },
   {
     kicker: "Skincare · Marketplace",
@@ -52,7 +52,7 @@ const CARDS = [
     body: "return on marketplace ad spend",
     client: "Episoul",
     img: "/assets/others/the-work/paid-ads/img4.png",
-    href: "/our-work",
+    href: "/case-study/episoul",
   },
 ];
 

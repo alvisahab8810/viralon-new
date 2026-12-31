@@ -26,21 +26,21 @@ const CARDS = [
     body:
       "People who already know why you are worth choosing convert at a different rate. Same budget, lower cost per enquiry.",
     img: "/assets/others/img1.png",
-    href: "/our-services/paid-media-marketing",
+    href: "/paid-ads",
   },
   {
     title: "Higher prices",
     body:
       "When price is the first question, nothing else was given to decide on. Brand is what gives them something else.",
     img: "/assets/others/img2.png",
-    href: "/our-services/brand-identity-design",
+    href: "/case-study",
   },
   {
     title: "They come back",
     body:
       "Consistency across every touchpoint is what turns a buyer into someone who recommends you.",
     img: "/assets/others/img3.png",
-    href: "/our-work",
+    href: "/social-content",
   },
 ];
 

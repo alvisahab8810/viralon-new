@@ -135,6 +135,16 @@ export default async function handler(req, res) {
     mobile = Array.isArray(mobile) ? mobile[0] : mobile;
     portfolioLink = Array.isArray(portfolioLink) ? portfolioLink[0] : portfolioLink;
 
+    // People type "behance.net/me"; the CRM needs a full link to open it.
+    portfolioLink = String(portfolioLink || '').trim();
+    if (portfolioLink && !/^https?:\/\//i.test(portfolioLink)) {
+      portfolioLink = 'https://' + portfolioLink;
+    }
+
+    const one = (v) => String((Array.isArray(v) ? v[0] : v) || '').trim();
+    const roleQuestion = one(fields.roleQuestion).slice(0, 300);
+    const roleAnswer = one(fields.roleAnswer).slice(0, 2000);
+
     let resumePath = '';
 
     if (files.resume) {
@@ -184,8 +194,9 @@ export default async function handler(req, res) {
       } else {
         return res.status(400).json({ success: false, message: 'Resume file is invalid.' });
       }
-    } else {
-      return res.status(400).json({ success: false, message: 'No resume uploaded.' });
+    } else if (!portfolioLink) {
+      // The CV is optional, but an application needs some work to look at.
+      return res.status(400).json({ success: false, message: 'Please add a portfolio link or upload your CV.' });
     }
 
     const newApp = new Application({
@@ -195,6 +206,8 @@ export default async function handler(req, res) {
       mobile,
       portfolioLink,
       resumePath,
+      roleQuestion,
+      roleAnswer,
     });
 
     await newApp.save();

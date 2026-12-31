@@ -42,7 +42,7 @@ export async function getHomeCaseStudies() {
       status: "published",
       "home.enabled": true,
     })
-      .select("slug brandName brandLogo home")
+      .select("slug brandName brandLogo home hero.media")
       .sort({ "home.order": 1, updatedAt: -1 })
       .lean();
     return JSON.parse(JSON.stringify(docs));

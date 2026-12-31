@@ -11,7 +11,9 @@ import WhyItMatters from "./WhyItMatters";
 import BrandsBuilt from "./BrandsBuilt";
 import HowWeSee from "./HowWeSee";
 import QuoteBand from "./QuoteBand";
-import HaveLook from "./HaveLook";
+// Parked: not needed for now. To bring it back, uncomment here and in
+// utils/pageSchemas/brand.js (both projects).
+// import HaveLook from "./HaveLook";
 import WhatWeMake from "./WhatWeMake";
 
 const BANDS = {
@@ -20,7 +22,7 @@ const BANDS = {
   brandsbuilt: (d) => <BrandsBuilt d={d} />,
   howwesee: (d) => <HowWeSee d={d} />,
   quoteband: (d) => <QuoteBand d={d} />,
-  havelook: (d) => <HaveLook d={d} />,
+  // havelook: (d) => <HaveLook d={d} />,
   whatwemake: (d) => <WhatWeMake d={d} />,
   ...sharedBands("brand"),
 };

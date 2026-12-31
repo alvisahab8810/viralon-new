@@ -14,25 +14,7 @@ export default function Hero() {
       <div className="container">
         <h1 className="cth-heading">
           We Can Help You{" "}
-          <span className="cth-accent">
-            Grow
-            <svg
-              className="cth-chevron"
-              width="14"
-              height="9"
-              viewBox="0 0 14 9"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M1 1.5L7 7.5L13 1.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
+          <span className="cth-accent">Grow</span>
           <br />
           Your Business
         </h1>

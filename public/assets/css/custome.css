@@ -800,15 +800,18 @@ p.fris-para {
   
 }
 
+/* Sized off the viewport so "Nothing" always fits its quarter-width column;
+   the logo stays about a third of the headline's width. */
 .footer-para {
-    font-size: 48px;
-    line-height: 1;
+    font-size: clamp(34px, 4.5vw, 72px);
+    font-weight: 700;
+    line-height: 1.25;
     margin-top: 20px;
-    color: #828282 !important;
+    color: #ffffff !important;
     margin-bottom: 40px;
 }
 .footer .logo img {
-    width: 101.89px;
+    width: clamp(50px, 5.8vw, 92px);
 }
 .footer-para span{
     color:#FE4601;
@@ -6363,6 +6366,12 @@ img.shape.p-absolute {
     height: var(--bm-brand-h);
 }
 
+.brand-marquee .bm-row-brands .bm-brand-link {
+    display: block;
+    height: 100%;
+    border-radius: 20px;
+}
+
 .brand-marquee .bm-row-brands .bm-brand {
     display: block;
     width: var(--bm-brand-w);
@@ -11817,14 +11826,10 @@ section#cs-work {
    The /website-and-cro tech card (components/website-and-cro/Tech.js) drawn in
    CSS: there each card is a finished PNG with the name baked in, here the
    tools are typed per study, so the same shape is built and the name is real
-   text. The design sets this one at 205x128 -- wider and shorter than the
-   service page's, with no logo under the name -- and a logo is drawn only if
-   one is given.
+   text. A logo is drawn only if one is given.
 
-   The shape is three pieces: the panel, a tab riding above its right end, and
-   a fillet that curves the panel's top edge up into the tab's left side. The
-   fillet is a radial-gradient rather than a clipped box, so it inherits
-   --csk-ground -- the colour typed in the admin -- like the rest. */
+   The folder outline, tab included, is one SVG mask over the card's ground,
+   so a gradient runs through the tab and the panel without a break. */
 
 .cs-stack .csk-row {
     overflow: hidden;
@@ -11837,7 +11842,6 @@ section#cs-work {
     display: flex;
     align-items: flex-start;
     width: max-content;
-    padding-top: var(--csk-tab, 16px);
     animation-name: csk-scroll;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
@@ -11871,54 +11875,24 @@ section#cs-work {
 
 .cs-stack .csk-card {
     --csk-ground: #262626;
-    --csk-tab: 16px;
+    --csk-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 197 165' preserveAspectRatio='none'%3E%3Cpath d='M10 7H116C121 7 123 6 126 4C129 1 132 0 137 0H187A10 10 0 0 1 197 10V155A10 10 0 0 1 187 165H10A10 10 0 0 1 0 155V17A10 10 0 0 1 10 7Z'/%3E%3C/svg%3E");
     position: relative;
     display: flex;
     flex-direction: column;
     flex: 0 0 auto;
     width: 205px;
-    aspect-ratio: 205 / 128;
-    margin-right: 14px;
-    padding: 16px 16px 18px;
+    aspect-ratio: 197 / 165;
+    margin-right: 8px;
+    padding: 34px 14px 18px 18px;
     background: var(--csk-ground);
-    border-radius: 12px;
-}
-
-/* The tab, on the right of the card's top edge, with only its own top
-   corners rounded so it reads as one shape with the panel. */
-.cs-stack .csk-card::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--csk-tab) * -1);
-    right: 0;
-    width: 38%;
-    height: calc(var(--csk-tab) + 12px);
-    background: var(--csk-ground);
-    border-radius: 12px 12px 0 0;
-}
-
-/* The fillet: ground everywhere except a quarter-disc struck from its own
-   top-left corner, which is the concave curve the artwork turns there. */
-.cs-stack .csk-card::after {
-    content: "";
-    position: absolute;
-    top: calc(var(--csk-tab) * -1);
-    right: 38%;
-    width: var(--csk-tab);
-    height: var(--csk-tab);
-    /* background: radial-gradient(
-        circle at 0 0,
-        transparent var(--csk-tab),
-        var(--csk-ground) var(--csk-tab)
-    ); */
+    -webkit-mask: var(--csk-shape) 0 0 / 100% 100% no-repeat;
+    mask: var(--csk-shape) 0 0 / 100% 100% no-repeat;
 }
 
 .cs-stack .csk-name {
-    position: relative;
-    z-index: 1;
     display: block;
-    font-size: 17px;
-    line-height: 23px;
+    font-size: 25px;
+    line-height: 34px;
     font-weight: 700;
     color: #ffffff;
 }
@@ -13223,7 +13197,7 @@ section#cs-work {
     padding: 50px 100px;
     max-width: 1170px;
     margin: auto;
-    padding-bottom: 0!important;
+    padding-bottom: 60px;
 }
 
 
@@ -14107,12 +14081,10 @@ section#cs-how-it-ran {
     max-width: 900px;
 }
 
-/* "Grow" carries the underline and the chevron that sits just after it. */
+/* "Grow" carries the underline. */
 .contact-hero .cth-accent {
     color: #8668FF;
-    display: inline-flex;
-    align-items: flex-end;
-    gap: 8px;
+    display: inline-block;
     position: relative;
 }
 
@@ -14124,12 +14096,7 @@ section#cs-how-it-ran {
     height: 3px;
     left: 0;
     position: absolute;
-    right: 26px;
-}
-
-.contact-hero .cth-chevron {
-    flex-shrink: 0;
-    margin-bottom: 23px;
+    right: 0;
 }
 
 .contact-hero .cth-note {
@@ -14375,91 +14342,6 @@ section#cs-how-it-ran {
     padding: 0 0 90px;
 }
 
-.csl-controls {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: space-between;
-    margin-bottom: 36px;
-}
-
-.csl-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.csl-chip {
-    background: #1C1238;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
-    font-weight: 500;
-    padding: 9px 18px;
-    transition: background .2s ease, border-color .2s ease, color .2s ease;
-}
-
-.csl-chip:hover {
-    border-color: rgba(89, 86, 252, 0.55);
-    color: #ffffff;
-}
-
-.csl-chip.is-on {
-    background: #5956FC;
-    border-color: #5956FC;
-    color: #ffffff;
-}
-
-.csl-search {
-    align-items: center;
-    background: #171130;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    display: flex;
-    gap: 10px;
-    min-width: 260px;
-    padding: 0 18px;
-}
-
-/* Drawn rather than loaded: the page pulls no icon font of its own, and one
-   glass is not worth a request. */
-.csl-search-icon {
-    border: 1.6px solid rgba(255, 255, 255, 0.55);
-    border-radius: 50%;
-    flex: 0 0 auto;
-    height: 12px;
-    position: relative;
-    width: 12px;
-}
-
-.csl-search-icon::after {
-    background: rgba(255, 255, 255, 0.55);
-    bottom: -4px;
-    content: "";
-    height: 6px;
-    position: absolute;
-    right: -2px;
-    transform: rotate(-45deg);
-    width: 1.6px;
-}
-
-.csl-search input {
-    background: none;
-    border: 0;
-    color: #ffffff;
-    flex: 1 1 auto;
-    font-size: 13.5px;
-    height: 42px;
-    outline: none;
-    min-width: 0;
-}
-
-.csl-search input::placeholder {
-    color: rgba(255, 255, 255, 0.45);
-}
-
 /* Four to a row, like the blog rails: the cards are summaries, and a wider
    card only buys a longer line of text nobody reads. */
 .csl-grid {
@@ -14467,6 +14349,17 @@ section#cs-how-it-ran {
     gap: 15px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: 20px;
+}
+
+/* The query panel between two runs of cards. With the grid's own 20px below
+   it, the room above and under the panel comes out equal. */
+.csl-query {
+    padding: 50px 0 70px;
+}
+
+/* The panel brings a margin of its own on smaller screens. */
+.csl-query .parallax-section {
+    margin-bottom: 0;
 }
 
 /* The picture sits inside the card rather than running to its edges, which is
@@ -14650,4 +14543,1166 @@ section#cs-how-it-ran {
     font-weight: 700;
     line-height: 1.1;
     margin: 0;
+}
+
+/* Careers: room between "Hear From Our Employees" and the photos. */
+.employee_section .employee_title {
+    margin-bottom: 50px;
+}
+
+/* ==========================================================================
+   /jobs/<role> — the job page (components/jobs/detail/)
+   --------------------------------------------------------------------------
+   Dark page, the form beside the title, a white band, and the full description in a pop-up.
+   Phone and tablet steps are at the end of responsive.css.
+   ========================================================================== */
+
+.jobp-page {
+    background: #0E0920;
+}
+
+.jobp {
+    background: #0E0920;
+    color: #ffffff;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 500;
+}
+
+.jobp *,
+.jobp *::before,
+.jobp *::after {
+    box-sizing: border-box;
+}
+
+.jobp h1,
+.jobp h2,
+.jobp h3,
+.jobp p,
+.jobp ul,
+.jobp ol,
+.jobp dl,
+.jobp dd {
+    font-family: inherit;
+    margin: 0;
+    padding: 0;
+    text-transform: none;
+}
+
+.jobp ul,
+.jobp ol {
+    list-style: none;
+}
+
+/* The site sets these on the element itself, so they have to be undone there. */
+.jobp p,
+.jobp li {
+    font-weight: 500;
+}
+
+.jobp a,
+.jobp button {
+    text-transform: none;
+}
+
+.jobp a,
+.jobp button {
+    font-family: inherit;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.jobp a:focus-visible,
+.jobp button:focus-visible {
+    outline: 2px solid #9471FF;
+    outline-offset: 3px;
+}
+
+.jobp h2 {
+    color: #ffffff;
+    font-size: clamp(34px, 3.6vw, 55px);
+    font-weight: 700;
+    letter-spacing: -0.28px;
+    line-height: 1.05;
+}
+
+.jobp h2 > span {
+    color: #FE4601;
+}
+
+.jobp .jobp-phone {
+    display: none;
+}
+
+/* --- first band --- */
+.jobp .jobp-hero {
+    align-items: start;
+    display: grid;
+    gap: 56px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    padding-bottom: 88px;
+    padding-top: 64px;
+}
+
+.jobp .jobp-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 8px;
+}
+
+.jobp .jobp-status {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.jobp .jobp-hiring {
+    background: rgba(254, 70, 1, .14);
+    border: 1px solid rgba(254, 70, 1, .6);
+    border-radius: 50px;
+    color: #FF936B;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.5;
+    padding: 7px 14px;
+}
+
+.jobp .jobp-hiring::before {
+    background: #FE4601;
+    border-radius: 50px;
+    content: "";
+    display: inline-block;
+    height: 8px;
+    margin-right: 8px;
+    vertical-align: 1px;
+    width: 8px;
+}
+
+.jobp .jobp-posted {
+    color: #A8A8A8;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.jobp .jobp-title h1 {
+    color: #ffffff;
+    font-size: clamp(56px, 6.1vw, 88px);
+    font-weight: 700;
+    letter-spacing: -0.28px;
+    line-height: .95;
+    margin-bottom: 18px;
+}
+
+.jobp .jobp-title h1.is-long {
+    font-size: clamp(48px, 5vw, 76px);
+}
+
+.jobp .jobp-title-lead {
+    display: block;
+}
+
+.jobp .jobp-title-accent {
+    color: #FE4601;
+}
+
+.jobp .jobp-title p {
+    color: #CCCCCC;
+    font-size: 20px;
+    line-height: 1.5;
+    max-width: 600px;
+}
+
+.jobp .jobp-facts {
+    background: #191233;
+    border: 1px solid rgba(148, 113, 255, .25);
+    border-radius: 18px;
+    display: flex;
+    max-width: 600px;
+}
+
+.jobp .jobp-facts > div {
+    border-left: 1px solid rgba(255, 255, 255, .08);
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 16px 18px;
+}
+
+.jobp .jobp-facts > div:first-child {
+    border-left: 0;
+}
+
+.jobp .jobp-facts dt {
+    color: #A8A8A8;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.jobp .jobp-facts dd {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-top: 4px;
+}
+
+.jobp .jobp-points {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 580px;
+}
+
+.jobp .jobp-points li {
+    align-items: center;
+    color: #CCCCCC;
+    display: flex;
+    font-size: 17px;
+    gap: 14px;
+    line-height: 1.4;
+}
+
+.jobp .jobp-points b {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.jobp .jobp-point-icon {
+    align-items: center;
+    background: rgba(254, 70, 1, .14);
+    border-radius: 12px;
+    color: #FE4601;
+    display: flex;
+    flex: none;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+
+.jobp .jobp-jd {
+    align-items: center;
+    align-self: flex-start;
+    background: rgba(148, 113, 255, .10);
+    border: 1.5px solid rgba(148, 113, 255, .6);
+    border-radius: 50px;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    font-size: 16px;
+    font-weight: 600;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 24px;
+}
+
+.jobp .jobp-jd:hover {
+    background: rgba(148, 113, 255, .24);
+}
+
+.jobp .jobp-jd svg {
+    color: #9471FF;
+}
+
+.jobp .jobp-jd span {
+    color: #A8A8A8;
+    font-weight: 500;
+}
+
+/* --- form --- */
+.jobp .jobp-form {
+    background: #191233;
+    border-radius: 28px;
+    border-top: 4px solid #FE4601;
+    box-shadow: 0 0 0 1px rgba(148, 113, 255, .30);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 36px;
+    scroll-margin-top: 24px;
+}
+
+.jobp .jobp-form-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.jobp .jobp-form-head h2 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.28px;
+}
+
+.jobp .jobp-form-pill {
+    background: rgba(148, 113, 255, .18);
+    border-radius: 50px;
+    color: #9471FF;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    padding: 6px 12px;
+}
+
+.jobp .jobp-form-note {
+    color: #CCCCCC;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.jobp .jobp-form-pair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jobp .jobp-form label {
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 6px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.jobp .jobp-form input,
+.jobp .jobp-form textarea {
+    background: #0E0920;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 12px;
+    color: #ffffff;
+    font: 500 15px/1.4 "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    height: auto;
+    margin: 0;
+    min-height: 54px;
+    padding: 14px 16px;
+    transition: border-color .2s ease;
+    width: 100%;
+}
+
+.jobp .jobp-form textarea {
+    min-height: 68px;
+    resize: vertical;
+}
+
+.jobp .jobp-form input:hover,
+.jobp .jobp-form textarea:hover {
+    border-color: rgba(148, 113, 255, .6);
+}
+
+.jobp .jobp-form input::placeholder,
+.jobp .jobp-form textarea::placeholder {
+    color: #A8A8A8;
+    opacity: 1;
+}
+
+.jobp .jobp-form input:focus,
+.jobp .jobp-form textarea:focus {
+    border-color: #FE4601;
+    box-shadow: none;
+    outline: 2px solid #FE4601;
+}
+
+.jobp .jobp-form input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 60px #0E0920 inset;
+    -webkit-text-fill-color: #ffffff;
+}
+
+.jobp .jobp-form .jobp-cv {
+    align-items: center;
+    background: rgba(148, 113, 255, .08);
+    border: 1.5px dashed rgba(148, 113, 255, .55);
+    border-radius: 12px;
+    color: #9471FF;
+    cursor: pointer;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+    min-height: 50px;
+    padding: 10px 14px;
+    position: relative;
+}
+
+.jobp .jobp-form .jobp-cv:hover,
+.jobp .jobp-form .jobp-cv:focus-within {
+    background: rgba(148, 113, 255, .18);
+    border-color: #9471FF;
+}
+
+.jobp .jobp-cv span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.jobp .jobp-cv svg {
+    flex: none;
+}
+
+.jobp .jobp-form .jobp-cv input {
+    height: 1px;
+    min-height: 0;
+    opacity: 0;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.jobp .jobp-send {
+    background: linear-gradient(90deg, #FE4601 0%, #FF936B 100%);
+    border: 0;
+    border-radius: 50px;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    min-height: 58px;
+}
+
+.jobp .jobp-send:hover {
+    background: #FE4601;
+}
+
+.jobp .jobp-send:disabled {
+    cursor: default;
+    opacity: .65;
+}
+
+.jobp .jobp-form-foot {
+    color: #A8A8A8;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.jobp .jobp-form-foot:empty {
+    display: none;
+}
+
+.jobp .jobp-form-foot b {
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.jobp .jobp-form-foot a {
+    color: #FF936B;
+    text-decoration: underline;
+}
+
+/* --- white band --- */
+.jobp .jobp-why {
+    background: #ffffff;
+    color: #0B0B0F;
+}
+
+.jobp .jobp-why .jobp-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-bottom: 80px;
+    padding-top: 80px;
+}
+
+.jobp .jobp-why-head {
+    align-items: flex-end;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+}
+
+.jobp .jobp-why-head h2 {
+    color: #0B0B0F;
+    font-size: clamp(34px, 3.2vw, 52px);
+    text-wrap: balance;
+}
+
+.jobp .jobp-why-head p {
+    color: #1D1D1F;
+    flex: 0 0 320px;
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.jobp .jobp-stats {
+    border-top: 2px solid #0B0B0F;
+    display: flex;
+}
+
+.jobp .jobp-stats li {
+    border-left: 1px solid #E5E7EB;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 28px 28px 8px;
+}
+
+.jobp .jobp-stats li:first-child {
+    border-left: 0;
+    padding-left: 0;
+}
+
+.jobp .jobp-stats strong {
+    color: #FE4601;
+    display: block;
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: -0.28px;
+    line-height: 1;
+}
+
+.jobp .jobp-stats b {
+    color: #0B0B0F;
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 10px;
+}
+
+.jobp .jobp-stats span {
+    color: #1D1D1F;
+    display: block;
+    font-size: 15px;
+    line-height: 1.55;
+    margin-top: 6px;
+}
+
+.jobp .jobp-perks {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jobp .jobp-perks li {
+    align-items: flex-start;
+    background: #19132F;
+    border-radius: 20px;
+    color: #ffffff;
+    display: flex;
+    gap: 14px;
+    padding: 24px;
+}
+
+.jobp .jobp-perks i {
+    align-items: center;
+    background: rgba(254, 70, 1, .14);
+    border-radius: 14px;
+    color: #FE4601;
+    display: flex;
+    flex: none;
+    height: 48px;
+    justify-content: center;
+    width: 48px;
+}
+
+.jobp .jobp-perks b {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.jobp .jobp-perks span {
+    color: #CCCCCC;
+    display: block;
+    font-size: 15px;
+    line-height: 1.5;
+    margin-top: 4px;
+}
+
+.jobp .jobp-perks li:nth-child(3n) {
+    background: #9471FF;
+    color: #0B0B0F;
+}
+
+.jobp .jobp-perks li:nth-child(3n) i {
+    background: rgba(11, 11, 15, .12);
+    color: #0B0B0F;
+}
+
+.jobp .jobp-perks li:nth-child(3n) span {
+    color: #19132F;
+}
+
+/* --- the role in 30 seconds --- */
+.jobp .jobp-role {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-bottom: 40px;
+    padding-top: 88px;
+}
+
+.jobp .jobp-role-head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+}
+
+.jobp .jobp-role-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+}
+
+/* One card a task. The rows share the height of the column beside them. */
+.jobp .jobp-tasks {
+    display: grid;
+    gap: 16px;
+    grid-auto-rows: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jobp .jobp-tasks li {
+    align-items: center;
+    background: #191233;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 20px;
+    display: flex;
+    gap: 18px;
+    padding: 20px 22px;
+    transition: border-color .2s ease;
+}
+
+.jobp .jobp-tasks li:hover {
+    border-color: rgba(254, 70, 1, .55);
+}
+
+.jobp .jobp-tasks li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.jobp .jobp-tasks li > span {
+    align-items: center;
+    background: rgba(254, 70, 1, .14);
+    border-radius: 14px;
+    color: #FE4601;
+    display: flex;
+    flex: none;
+    font-size: 18px;
+    font-weight: 700;
+    height: 48px;
+    justify-content: center;
+    line-height: 1;
+    width: 48px;
+}
+
+.jobp .jobp-tasks b {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.jobp .jobp-tasks p {
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.jobp .jobp-tasks b + p {
+    color: #CCCCCC;
+    font-size: 15px;
+    margin-top: 3px;
+}
+
+.jobp .jobp-fit {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.jobp .jobp-fit > div {
+    border-radius: 20px;
+    flex: 1 1 auto;
+    padding: 26px;
+}
+
+.jobp .jobp-fit .jobp-fit-yes {
+    background: #191233;
+    border: 1px solid rgba(148, 113, 255, .35);
+}
+
+.jobp .jobp-fit .jobp-fit-no {
+    background: #191233;
+    border: 1px solid rgba(254, 70, 1, .40);
+}
+
+.jobp .jobp-fit h3 {
+    color: #9471FF;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 16px;
+}
+
+.jobp .jobp-fit .jobp-fit-no h3 {
+    color: #FF936B;
+}
+
+.jobp .jobp-fit ul {
+    display: grid;
+    gap: 12px;
+}
+
+.jobp .jobp-modal-body ul:not(.jobp-glance) {
+    list-style: disc;
+    padding-left: 18px;
+}
+
+.jobp .jobp-modal-body ol {
+    list-style: decimal;
+    padding-left: 20px;
+}
+
+.jobp .jobp-modal-body ul:not(.jobp-glance) > li {
+    list-style: disc;
+}
+
+.jobp .jobp-modal-body ol > li {
+    list-style: decimal;
+}
+
+.jobp .jobp-fit li {
+    color: #CCCCCC;
+    display: flex;
+    font-size: 15px;
+    gap: 12px;
+    line-height: 1.5;
+}
+
+.jobp .jobp-fit i {
+    align-items: center;
+    background: rgba(148, 113, 255, .18);
+    border-radius: 50px;
+    color: #9471FF;
+    display: flex;
+    flex: none;
+    height: 22px;
+    justify-content: center;
+    width: 22px;
+}
+
+.jobp .jobp-fit .jobp-fit-no i {
+    background: rgba(254, 70, 1, .16);
+    color: #FF936B;
+}
+
+.jobp .jobp-readmore {
+    align-items: center;
+    background: rgba(148, 113, 255, .10);
+    border: 1.5px solid rgba(148, 113, 255, .6);
+    border-radius: 50px;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    font-size: 16px;
+    font-weight: 600;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 24px;
+}
+
+.jobp .jobp-readmore:hover {
+    background: rgba(148, 113, 255, .24);
+}
+
+.jobp .jobp-readmore svg {
+    color: #9471FF;
+}
+
+/* --- from apply to offer --- */
+.jobp .jobp-steps-band {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding-bottom: 88px;
+    padding-top: 56px;
+}
+
+.jobp .jobp-steps {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.jobp .jobp-steps li {
+    border-top: 3px solid #9471FF;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+}
+
+.jobp .jobp-steps small {
+    color: #9471FF;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.jobp .jobp-steps li:first-child,
+.jobp .jobp-steps li:last-child {
+    border-top-color: #FE4601;
+}
+
+.jobp .jobp-steps li:first-child small,
+.jobp .jobp-steps li:last-child small {
+    color: #FF936B;
+}
+
+.jobp .jobp-steps b {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.jobp .jobp-steps span {
+    color: #CCCCCC;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Cards from tablets up; phones keep their single line of steps. */
+@media (min-width: 768px) {
+    .jobp .jobp-steps li {
+        background: #191233;
+        border-radius: 20px;
+        padding: 24px;
+    }
+}
+
+.jobp .jobp-photos {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jobp .jobp-photos img {
+    aspect-ratio: 16 / 10;
+    background: #19132F;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 20px;
+    display: block;
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+}
+
+/* --- quick answers --- */
+.jobp .jobp-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-bottom: 88px;
+}
+
+.jobp .jobp-answers > ul {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jobp .jobp-answers > ul > li {
+    background: #191233;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 20px;
+    padding: 26px;
+    transition: border-color .2s ease;
+}
+
+.jobp .jobp-answers > ul > li:hover {
+    border-color: rgba(148, 113, 255, .6);
+}
+
+.jobp .jobp-answers h3 {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 10px;
+}
+
+.jobp .jobp-answers li div,
+.jobp .jobp-answers li p {
+    color: #CCCCCC;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.jobp .jobp-answers li a {
+    color: #FF936B;
+    text-decoration: underline;
+}
+
+/* --- orange band --- */
+.jobp .jobp-closing {
+    background: #FE4601;
+}
+
+.jobp .jobp-closing .jobp-wrap {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: space-between;
+    padding-bottom: 64px;
+    padding-top: 64px;
+}
+
+.jobp .jobp-closing h2 {
+    font-size: clamp(36px, 3.8vw, 54px);
+    line-height: 1.02;
+}
+
+.jobp .jobp-closing p {
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+.jobp .jobp-closing a {
+    background: #19132F;
+    border-radius: 50px;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.3;
+    padding: 20px 36px;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.jobp .jobp-closing a:hover {
+    background: #0E0920;
+}
+
+.jobp .jobp-bar {
+    display: none;
+}
+
+/* --- full job description pop-up --- */
+html.jobp-lock {
+    overflow: hidden;
+}
+
+.jobp .jobp-overlay {
+    align-items: center;
+    background: rgba(8, 5, 20, .80);
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    padding: 24px;
+    position: fixed;
+    z-index: 100000;
+}
+
+.jobp .jobp-modal {
+    background: #191233;
+    border: 1px solid rgba(148, 113, 255, .35);
+    border-radius: 24px;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, .55);
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    max-width: 760px;
+    outline: none;
+    overflow: hidden;
+    width: 100%;
+}
+
+.jobp .jobp-modal-head {
+    align-items: flex-start;
+    background: #0E0920;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    border-top: 4px solid #FE4601;
+    display: flex;
+    flex: none;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 24px 28px 20px;
+}
+
+.jobp .jobp-modal-kicker {
+    color: #9471FF;
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    line-height: 1.4;
+}
+
+.jobp .jobp-modal-head h2 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.28px;
+    margin: 10px 0;
+}
+
+.jobp .jobp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.jobp .jobp-chips li {
+    background: rgba(255, 255, 255, .07);
+    border-radius: 50px;
+    color: #CCCCCC;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 6px 12px;
+}
+
+.jobp .jobp-modal-x {
+    align-items: center;
+    background: #191233;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 50px;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    flex: none;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+    width: 44px;
+}
+
+.jobp .jobp-modal-x:hover {
+    border-color: #FE4601;
+}
+
+.jobp .jobp-modal-body {
+    color: #CCCCCC;
+    display: flex;
+    flex: 0 1 470px;
+    flex-direction: column;
+    gap: 22px;
+    min-height: 0;
+    outline-offset: -2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px 28px;
+    scrollbar-color: rgba(148, 113, 255, .5) transparent;
+    scrollbar-width: thin;
+}
+
+.jobp .jobp-modal-body h3 {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 6px;
+}
+
+.jobp .jobp-modal-body p,
+.jobp .jobp-modal-body li {
+    color: #CCCCCC;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.jobp .jobp-modal-body p + p {
+    margin-top: 10px;
+}
+
+.jobp .jobp-glance {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 10px;
+}
+
+.jobp .jobp-glance li {
+    background: #0E0920;
+    border: 1px solid rgba(148, 113, 255, .25);
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 14px;
+}
+
+.jobp .jobp-glance b {
+    color: #9471FF;
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.jobp .jobp-modal-foot {
+    align-items: center;
+    background: #0E0920;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 16px 28px;
+}
+
+.jobp .jobp-modal-foot > span {
+    color: #A8A8A8;
+    font-size: 14px;
+}
+
+.jobp .jobp-modal-foot > div {
+    display: flex;
+    gap: 10px;
+}
+
+.jobp .jobp-modal-close,
+.jobp .jobp-modal-apply {
+    align-items: center;
+    border-radius: 50px;
+    color: #ffffff;
+    display: flex;
+    font-size: 15px;
+    height: 46px;
+    justify-content: center;
+    line-height: 1;
+    padding: 0 24px;
+}
+
+.jobp .jobp-modal-close {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .22);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.jobp .jobp-modal-close:hover {
+    border-color: #ffffff;
+}
+
+.jobp .jobp-modal-apply {
+    background: linear-gradient(90deg, #FE4601 0%, #FF936B 100%);
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-decoration: none;
+}
+
+.jobp .jobp-modal-apply:hover {
+    background: #FE4601;
+    color: #ffffff;
 }

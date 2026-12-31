@@ -26,7 +26,7 @@ const COPY = {
   headA: "Three People,",
   accent: "Three Reports.",
   ctaText: "Have a look",
-  ctaHref: "/our-work",
+  ctaHref: "/case-study",
 };
 
 const REPORTS = [

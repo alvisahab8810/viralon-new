@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- this page loads without the site stylesheets, so links out need a full load */
 
 
 "use client";
@@ -14,6 +15,8 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 
+// The "Read More" links below are plain <a> on purpose: this page loads without
+// the site's stylesheets (pages/_document.js), so the next page needs a full load.
 export default function YourBrandsBFf() {
 
 
@@ -551,9 +554,9 @@ export default function YourBrandsBFf() {
                   strategic timing to targeted growth hacks, we increase your
                   reach and engagement.{" "}
                   <span>
-                    <Link href="https://viralon.in/services/digital/social-media-marketing">
+                    <a href="/social-content">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">
@@ -615,9 +618,9 @@ export default function YourBrandsBFf() {
                   eye-catching design, with us your brand will always be the one
                   everyone’s talking about.{" "}
                   <span>
-                    <Link href="https://viralon.in/services/design/product-level-design">
+                    <a href="/brand">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">
@@ -675,12 +678,7 @@ export default function YourBrandsBFf() {
                   your business? Don’t miss out—link up with your perfect
                   customers and watch your sales blow up. At Viralon, we’ve got
                   a full range of email marketing services that fit your brand,
-                  budget, and target audience.{" "}
-                  <span>
-                    <Link href="https://viralon.in/services/digital/email-marketing">
-                      Read More
-                    </Link>
-                  </span>
+                  budget, and target audience.
                 </p>
                 <ul className="arrow-fill-bx">
                   <li>
@@ -741,9 +739,9 @@ export default function YourBrandsBFf() {
                   audiences in a way that feels natural and drives real
                   engagement.{" "}
                   <span>
-                    <Link href="https://viralon.in/services/digital/influencer-marketing">
+                    <a href="/social-content">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">
@@ -806,9 +804,9 @@ export default function YourBrandsBFf() {
                   old one a glow-up, we use the latest tech to make sure your
                   online game is on point.
                   <span>
-                    <Link href="https://viralon.in/services/design/ui-ux">
+                    <a href="/website-and-cro">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">
@@ -870,9 +868,9 @@ export default function YourBrandsBFf() {
                   only grab attention but also drive engagement and set the
                   standard in your industry.
                   <span>
-                    <Link href="https://viralon.in/services/digital/paid-media-marketing">
+                    <a href="/paid-ads">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">
@@ -933,9 +931,9 @@ export default function YourBrandsBFf() {
                   attention, clicks, and outcomes. Make your website the MVP of
                   search engines with us.
                   <span>
-                    <Link href="https://viralon.in/services/digital/search-engine-optimization">
+                    <a href="/search">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">
@@ -998,9 +996,9 @@ export default function YourBrandsBFf() {
                   of your game. Make your digital presence unforgettable with
                   us.{" "}
                   <span>
-                    <Link href="https://viralon.in/services/digital/video-marketing">
+                    <a href="/social-content">
                       Read More
-                    </Link>
+                    </a>
                   </span>
                 </p>
                 <ul className="arrow-fill-bx">

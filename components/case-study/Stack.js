@@ -14,8 +14,8 @@
 // than a flex `gap`, because with a gap the track is `2N + (2N-1)` wide and
 // -50% lands half a gap short.
 //
-// The colour typed in the admin becomes the card's ground, through a custom
-// property -- there is no fixed set of tools to write rules for.
+// The cards run dark, blue, green, dark... as the design has them. A colour
+// typed in the admin replaces that card's ground, through a custom property.
 import React from "react";
 import SectionHead from "./SectionHead";
 
@@ -27,6 +27,16 @@ function padded(items) {
   const out = [];
   while (out.length < 10) out.push(...items);
   return out;
+}
+
+// The design's three grounds, in order.
+const GROUNDS = ["linear-gradient(180deg, #1A1A1A 0%, #4B4B4B 100%)", "#22B1F0", "#82CF29"];
+
+// The row loops, so the last card sits beside the first. When the count would
+// end it on dark, it takes blue instead: two darks never touch at the seam.
+function groundFor(i, total) {
+  if (i === total - 1 && i % 3 === 0) return GROUNDS[1];
+  return GROUNDS[i % 3];
 }
 
 export default function Stack({ section }) {
@@ -54,7 +64,7 @@ export default function Stack({ section }) {
               <div
                 className="csk-card"
                 key={(isCopy ? "b" : "a") + i}
-                style={item.color ? { "--csk-ground": item.color } : undefined}
+                style={{ "--csk-ground": item.color || groundFor(i, cards.length) }}
                 aria-hidden={isCopy ? "true" : undefined}
               >
                 <span className="csk-name">{item.name}</span>

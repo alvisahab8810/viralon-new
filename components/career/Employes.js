@@ -6,7 +6,7 @@ export default function Employes() {
     <>
       <div className="employee_section ">
         <div className="container pt-80">
-          <h2 className="text-center marcellus-regular mb-0">
+          <h2 className="text-center marcellus-regular employee_title">
             Hear From Our Employees
           </h2>
 

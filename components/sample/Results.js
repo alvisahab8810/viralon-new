@@ -24,7 +24,7 @@ const CARDS = [
     body: "lower cost per qualified enquiry in one season",
     client: "Tourwatchout",
     img: "/assets/img/our-work/champion-tutors.webp",
-    href: "/our-work",
+    href: "/case-study/tourwatchout",
   },
   {
     kicker: "Automotive · Car Care",
@@ -33,7 +33,7 @@ const CARDS = [
     client: "Colomoto",
     img: "/assets/img/our-work/colomoto.webp",
     date: { day: "25", month: "Aug" },
-    href: "/our-work",
+    href: "/case-study/colomoto",
   },
   {
     kicker: "Real Estate · NCR",
@@ -42,7 +42,7 @@ const CARDS = [
     client: "Rajpreet Infra",
     img: "/assets/img/our-work/hitech.webp",
     date: { day: "05", month: "Jul" },
-    href: "/our-work",
+    href: "/case-study/rajpreet-infra",
   },
   {
     kicker: "Skincare · Marketplace",
@@ -51,7 +51,7 @@ const CARDS = [
     client: "Episoul",
     img: "/assets/img/our-work/episoul.webp",
     date: { day: "25", month: "Aug" },
-    href: "/our-work",
+    href: "/case-study/episoul",
   },
 ];
 
@@ -99,7 +99,7 @@ export default function Results({ d = {} }) {
                   Client: <span className="smr-client-name">{card.client}</span>
                 </p>
 
-                <Link href={card.href || "/our-work"} className="smr-cta">
+                <Link href={card.href || "/case-study"} className="smr-cta">
                   Read Case Study
                   <span className="smr-arrow" aria-hidden="true">
                     &#8599;

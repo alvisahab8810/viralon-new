@@ -220,9 +220,6 @@
         font-size: 15px;
     }
 
-    .footer-para {
-        font-size: 35px;
-    }
     .banner-one-item h4{
         font-size: 14px;;
     }
@@ -439,11 +436,6 @@
        
     }
 
-    .footer-para {
-        font-size: 22px;
-        line-height: 1.4;
-        margin-top: 20px;
-    }
     .logo a img{
         width:110px
     }
@@ -2317,14 +2309,14 @@ ul.import-list li {
     }
 
         .footer-para {
-        font-size: 30px;
+        font-size: 38px;
         font-weight: 700;
-        line-height: 38.25px;
+        line-height: 1.25;
         margin-top: 0px;
         margin-bottom: 12px;
     }
         .footer .logo img {
-        width: 65px;
+        width: 52px;
     }
 
     footer {
@@ -6578,9 +6570,6 @@ ul.import-list li {
     padding-top: 50px !important;
     padding-bottom: 50px !important;
 }
-.cs-stack .csk-name {
-    font-size: 18px;
-}
     section#cs-problem {
     padding: 50px 15px;
 }
@@ -7414,7 +7403,7 @@ section#cs-how-it-ran {
     color: #8D879C;
 }
     .cs-page .cs-hero {
-    padding: 15px;
+    padding: 15px 15px 40px;
     max-width: 100%;
 }
     .smp-get {
@@ -8143,7 +8132,6 @@ section#cs-how-it-ran {
     .contact-hero .cth-accent::after {
         bottom: 1px;
         height: 2px;
-        right: 20px;
     }
 
     .contact-hero .cth-note {
@@ -8248,39 +8236,12 @@ section#cs-how-it-ran {
         line-height: 24px;
     }
 
-    /* The chips scroll on one line rather than stacking into four rows above
-       the grid. The width is pinned because a flex item is free to grow past
-       its parent, and a row of nine chips was dragging the whole page sideways
-       rather than scrolling inside itself. */
-    .csl-chips {
-        flex-wrap: nowrap;
-        max-width: 100%;
-        min-width: 0;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        scrollbar-width: none;
-        width: 100%;
-    }
-
-    .csl-chips::-webkit-scrollbar {
-        display: none;
-    }
-
-    .csl-chip {
-        flex: 0 0 auto;
-    }
-
-    .csl-controls {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .csl-search {
-        width: 100%;
-    }
-
     .csl-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .csl-query {
+        padding: 20px 0 40px;
     }
 
     /* The card keeps the sizes the design fixed; only the picture grows, since
@@ -8312,5 +8273,518 @@ section#cs-how-it-ran {
 
     .bll-hero .container {
         padding-top: 30px;
+    }
+}
+
+@media (max-width: 767px) {
+    .employee_section .employee_title {
+        margin-bottom: 30px;
+    }
+}
+
+/* /jobs/<role> — the job page. Base rules are at the end of custome.css. */
+@media (max-width: 991px) {
+    .jobp .jobp-hero {
+        gap: 36px;
+        grid-template-columns: minmax(0, 1fr);
+        padding-bottom: 64px;
+        padding-top: 48px;
+    }
+
+    .jobp .jobp-role-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jobp .jobp-steps,
+    .jobp .jobp-answers > ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .jobp .jobp-perks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jobp .jobp-why-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .jobp .jobp-why-head p {
+        flex: none;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Room for the fixed apply bar. */
+    .jobp-page {
+        padding-bottom: 76px;
+    }
+
+    .jobp .jobp-wide {
+        display: none !important;
+    }
+
+    .jobp .jobp-phone {
+        display: revert;
+    }
+
+    /* The phone page is short: top, form, why, steps. The role's tasks are in
+       the pop-up, and the fixed bar does the orange band's job. */
+    .jobp .jobp-role,
+    .jobp .jobp-answers,
+    .jobp .jobp-closing {
+        display: none;
+    }
+
+    .jobp .jobp-wrap {
+        max-width: none;
+        padding-left: 16px;
+        padding-right: 16px;
+        width: 100%;
+    }
+
+    .jobp .jobp-form-foot:empty {
+        display: none;
+    }
+
+    .jobp .jobp-form-foot + .jobp-form-foot.jobp-phone {
+        margin-top: -8px;
+    }
+
+    .jobp .jobp-hero {
+        gap: 24px;
+        padding-bottom: 28px;
+        padding-top: 28px;
+    }
+
+    .jobp .jobp-intro {
+        gap: 14px;
+        padding: 0 4px;
+    }
+
+    .jobp .jobp-hiring {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    .jobp .jobp-title h1,
+    .jobp .jobp-title h1.is-long {
+        font-size: clamp(42px, 13.3vw, 52px);
+        margin-bottom: 14px;
+    }
+
+    .jobp .jobp-title-lead {
+        display: inline;
+    }
+
+    .jobp .jobp-title p {
+        font-size: 17px;
+    }
+
+    .jobp .jobp-facts {
+        border-radius: 16px;
+    }
+
+    .jobp .jobp-facts > div {
+        padding: 12px;
+    }
+
+    .jobp .jobp-facts dt {
+        font-size: 11px;
+    }
+
+    .jobp .jobp-facts dd {
+        font-size: 14px;
+        margin-top: 3px;
+    }
+
+    .jobp .jobp-jd {
+        align-self: stretch;
+        font-size: 15px;
+        justify-content: center;
+        min-height: 48px;
+    }
+
+    .jobp .jobp-jd svg {
+        display: none;
+    }
+
+    .jobp .jobp-form {
+        border-radius: 24px;
+        gap: 14px;
+        padding: 22px;
+        scroll-margin-top: 12px;
+    }
+
+    .jobp .jobp-form-head {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .jobp .jobp-form-head h2 {
+        font-size: 24px;
+    }
+
+    .jobp .jobp-form-pill {
+        flex: none;
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+
+    .jobp .jobp-form-pair {
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 16px keeps iPhones from zooming into the box. */
+    .jobp .jobp-form input,
+    .jobp .jobp-form textarea {
+        font-size: 16px;
+        min-height: 48px;
+        padding: 12px 14px;
+    }
+
+    .jobp .jobp-form textarea {
+        min-height: 68px;
+    }
+
+    .jobp .jobp-send {
+        font-size: 16px;
+        height: 48px;
+        min-height: 0;
+        padding: 0 20px;
+    }
+
+    .jobp .jobp-why {
+        border-radius: 24px;
+        margin: 0 16px;
+    }
+
+    .jobp .jobp-why .jobp-wrap {
+        max-width: none;
+        gap: 14px;
+        padding: 24px;
+    }
+
+    .jobp .jobp-why-head h2 {
+        font-size: 28px;
+        letter-spacing: -0.28px;
+    }
+
+    .jobp .jobp-stats li,
+    .jobp .jobp-stats li:first-child {
+        padding: 14px 8px 0;
+    }
+
+    .jobp .jobp-stats li:first-child {
+        padding-left: 0;
+    }
+
+    .jobp .jobp-stats strong {
+        font-size: 40px;
+        letter-spacing: 0;
+    }
+
+    .jobp .jobp-stats b {
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+    .jobp .jobp-summary {
+        background: #EFEFF0;
+        border-radius: 14px;
+        color: #1D1D1F;
+        font-size: 15px;
+        line-height: 1.5;
+        padding: 14px;
+    }
+
+    .jobp .jobp-summary b,
+    .jobp .jobp-summary strong {
+        color: #0B0B0F;
+        font-weight: 700;
+    }
+
+    .jobp .jobp-role,
+    .jobp .jobp-steps-band,
+    .jobp .jobp-answers {
+        gap: 16px;
+        padding-bottom: 0;
+        padding-top: 36px;
+    }
+
+    .jobp .jobp-role > h2,
+    .jobp .jobp-steps-band > h2,
+    .jobp .jobp-answers > h2 {
+        font-size: 26px;
+        letter-spacing: -0.28px;
+    }
+
+    /* Numbered circles joined by a line. */
+    .jobp .jobp-steps {
+        background: #191233;
+        border: 1px solid rgba(148, 113, 255, .25);
+        border-radius: 20px;
+        counter-reset: step;
+        gap: 0;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 22px 20px;
+    }
+
+    .jobp .jobp-steps li {
+        border-top: 0;
+        counter-increment: step;
+        gap: 2px;
+        padding: 0 0 24px 58px;
+        position: relative;
+    }
+
+    .jobp .jobp-steps li:last-child {
+        padding-bottom: 0;
+    }
+
+    .jobp .jobp-steps li::before {
+        align-items: center;
+        background: #2B2350;
+        border-radius: 50px;
+        color: #ffffff;
+        content: counter(step);
+        display: flex;
+        font-size: 16px;
+        font-weight: 700;
+        height: 42px;
+        justify-content: center;
+        left: 0;
+        position: absolute;
+        top: 2px;
+        width: 42px;
+        z-index: 1;
+    }
+
+    .jobp .jobp-steps li:first-child::before,
+    .jobp .jobp-steps li:last-child::before {
+        background: #FE4601;
+    }
+
+    .jobp .jobp-steps li:not(:last-child)::after {
+        background: rgba(148, 113, 255, .45);
+        bottom: -2px;
+        content: "";
+        left: 20px;
+        position: absolute;
+        top: 44px;
+        width: 2px;
+    }
+
+    .jobp .jobp-steps small {
+        font-size: 12px;
+    }
+
+    .jobp .jobp-steps b {
+        font-size: 17px;
+    }
+
+    .jobp .jobp-steps span {
+        font-size: 14px;
+    }
+
+    .jobp .jobp-steps-band {
+        padding-bottom: 40px;
+        padding-top: 28px;
+    }
+
+    .jobp .jobp-photos {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        position: relative;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .jobp .jobp-photos::-webkit-scrollbar {
+        display: none;
+    }
+
+    .jobp .jobp-photos img {
+        border-radius: 20px;
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+
+    .jobp .jobp-dots {
+        display: flex;
+        justify-content: center;
+        margin-top: 6px;
+    }
+
+    .jobp .jobp-dots button {
+        background: none;
+        border: 0;
+        height: 28px;
+        padding: 10px 4px;
+    }
+
+    .jobp .jobp-dots button::before {
+        background: rgba(255, 255, 255, .28);
+        border-radius: 50px;
+        content: "";
+        display: block;
+        height: 8px;
+        transition: background-color .2s ease, width .2s ease;
+        width: 8px;
+    }
+
+    .jobp .jobp-dots button[aria-current]::before {
+        background: #FE4601;
+        width: 24px;
+    }
+
+    .jobp .jobp-answers > ul {
+        gap: 12px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jobp .jobp-closing {
+        margin-top: 40px;
+    }
+
+    .jobp .jobp-closing .jobp-wrap {
+        padding-bottom: 40px;
+        padding-top: 40px;
+    }
+
+    .jobp .jobp-closing a {
+        font-size: 17px;
+        padding: 16px 28px;
+        text-align: center;
+        width: 100%;
+    }
+
+    .jobp .jobp-bar {
+        align-items: center;
+        background: rgba(14, 9, 32, .96);
+        border-top: 1px solid rgba(255, 255, 255, .10);
+        bottom: 0;
+        display: flex;
+        gap: 10px;
+        left: 0;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        position: fixed;
+        right: 0;
+        transition: transform .25s ease, visibility .25s;
+        z-index: 900;
+    }
+
+    .jobp .jobp-bar.is-hidden {
+        transform: translateY(100%);
+        visibility: hidden;
+    }
+
+    .jobp .jobp-bar > div {
+        color: #CCCCCC;
+        flex: 1;
+        font-size: 13px;
+        line-height: 1.3;
+        min-width: 0;
+    }
+
+    .jobp .jobp-bar b {
+        color: #ffffff;
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .jobp .jobp-bar a {
+        background: linear-gradient(90deg, #FE4601 0%, #FF936B 100%);
+        border-radius: 50px;
+        color: #ffffff;
+        flex: none;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.3;
+        padding: 12px 20px;
+        text-decoration: none;
+    }
+
+    .jobp .jobp-overlay {
+        padding: 12px 10px;
+    }
+
+    /* The close button sits in the corner so the chips get the full width, and
+       the text gets whatever height is left. */
+    .jobp .jobp-modal-head {
+        padding: 16px 18px 14px;
+        position: relative;
+    }
+
+    .jobp .jobp-modal-kicker,
+    .jobp .jobp-modal-head h2 {
+        padding-right: 52px;
+    }
+
+    .jobp .jobp-modal-head h2 {
+        font-size: 28px;
+        line-height: 1.1;
+        margin: 6px 0 10px;
+    }
+
+    .jobp .jobp-modal-x {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+    }
+
+    .jobp .jobp-chips {
+        gap: 6px;
+    }
+
+    .jobp .jobp-chips li {
+        border-radius: 14px;
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 5px 10px;
+    }
+
+    .jobp .jobp-modal-body {
+        flex: 1 1 auto;
+        gap: 20px;
+        padding: 18px;
+    }
+
+    .jobp .jobp-glance {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jobp .jobp-modal-foot {
+        gap: 8px;
+        padding: 10px 18px 14px;
+    }
+
+    .jobp .jobp-modal-foot > span {
+        font-size: 13px;
+    }
+
+    .jobp .jobp-modal-foot > div {
+        width: 100%;
+    }
+
+    .jobp .jobp-modal-foot > div > * {
+        flex: 1;
+        font-size: 15px;
+        height: 44px;
+        min-height: 0;
+        padding: 0 12px;
+    }
+}
+
+/* A phone held sideways: keep the height for the text. */
+@media (max-height: 480px) {
+    .jobp .jobp-chips,
+    .jobp .jobp-modal-foot > span {
+        display: none;
     }
 }

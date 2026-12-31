@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useRouter } from "next/router";
 import { Toaster } from "react-hot-toast";
 import EnquiryPopup from "../components/common/EnquiryPopup";
+import useBackScroll from "../utils/useBackScroll";
 
 // ✅ The legacy jQuery/GSAP/Swiper/Bootstrap asset bundle used to live here as
 // next/script tags, but next/script inserts scripts via document.createElement
@@ -24,6 +25,7 @@ const NO_POPUP = ["/dashboard", "/posts", "/your-brands-bff", "/thank-you", "/te
 function MyApp({ Component, pageProps }) {
   const getLayout = Component.getLayout || ((page) => page);
   const router = useRouter();
+  useBackScroll();
   const showPopup = !NO_POPUP.some(
     (p) => router.pathname === p || router.pathname.startsWith(p + "/")
   );

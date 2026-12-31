@@ -73,10 +73,9 @@ export default function Footer() {
                 </Link>
               </div>
               <p className="footer-para manrope">
-                We Don’t <br />
-                Just Think
-                <br />
-                <span>We Do.</span>{" "}
+                Nothing <br />
+                Works <br />
+                <span>Alone</span>
               </p>
               <div className="social-icons">
                 <Link href="https://wa.me/9193054 51301?text=Hi%2C%20I%20want%20to%20know%20more%20about%20Viralon">
