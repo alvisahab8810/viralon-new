@@ -2,7 +2,8 @@
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import "swiper/css";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { getTracking, fireLead } from "@/utils/leadTracking";
 import toast from "react-hot-toast";
 // import "swiper/css/navigation";
 
@@ -117,22 +118,34 @@ export default function Testimonials() {
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  // One lead per submit: a second click while the first is going out, or in the
+  // second before the redirect, must not save and count it again.
+  const busy = useRef(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
 
     const loadingToast = toast.loading("Submitting your query...");
 
     try {
+      const tracking = await getTracking({
+        email: formData.email,
+        phone: formData.mobileNumber,
+        countryCode: formData.country_code,
+      });
       const res = await fetch("/api/landing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, tracking }),
       });
 
       const data = await res.json();
       toast.dismiss(loadingToast);
 
       if (data.success) {
+        fireLead(tracking, { lead_id: data.queryId || "" });
         toast.success(data.message);
 
         // Optional: short delay to show the toast before redirect
@@ -141,11 +154,13 @@ export default function Testimonials() {
         }, 1000);
       } else {
         toast.error(data.message || "Failed to submit form.");
+        busy.current = false;
       }
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.dismiss(loadingToast);
       toast.error("Something went wrong. Please try again later.");
+      busy.current = false;
     }
   };
 

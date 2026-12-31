@@ -2,7 +2,8 @@
 
 import React, { useEffect } from "react";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { getTracking, fireLead } from "@/utils/leadTracking";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 
@@ -21,21 +22,33 @@ export default function PopupModal() {
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  // One lead per submit: a second click while the first is going out, or in the
+  // second before the redirect, must not save and count it again.
+  const busy = useRef(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
     const loadingToast = toast.loading("Submitting your details...");
 
     try {
+      const tracking = await getTracking({
+        email: formData.femail,
+        phone: formData.fphone,
+        countryCode: formData.country_code,
+      });
       const res = await fetch("/api/landing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, tracking }),
       });
 
       const data = await res.json();
       toast.dismiss(loadingToast);
 
       if (data.success) {
+        fireLead(tracking, { lead_id: data.queryId || "" });
         toast.success(data.message);
 
         // optional: prevent thank-you refresh abuse
@@ -56,11 +69,13 @@ export default function PopupModal() {
         });
       } else {
         toast.error(data.message || "Submission failed!");
+        busy.current = false;
       }
     } catch (err) {
       console.error("Error submitting popup form:", err);
       toast.dismiss(loadingToast);
       toast.error("Something went wrong. Please try again later.");
+      busy.current = false;
     }
   };
 

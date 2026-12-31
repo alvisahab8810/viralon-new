@@ -41,11 +41,39 @@ const querySchema = new mongoose.Schema(
       referrer:    { type: String, default: "" },
     },
 
+    // What server tracking needs later, caught at the moment of submit: the IP,
+    // the browser and the Facebook / GA ids exist only while they are on the site.
+    tracking: {
+      event_id:     { type: String, default: "" },
+      fbc:          { type: String, default: "" },
+      fbp:          { type: String, default: "" },
+      ga_client_id: { type: String, default: "" },
+      page_url:     { type: String, default: "" },
+      client_ip:    { type: String, default: "" },
+      user_agent:   { type: String, default: "" },
+    },
+
     /* ── CRM fields (filled in by the team, not by the website form) ───────── */
 
-    // New → Contacted → Meeting booked → Consultation done → Qualified →
-    // Proposal sent → Negotiation → Won, with NPC / Not qualified / Lost as exits.
+    // What the salesperson says about the lead, and the only thing they pick:
+    // New → Contacted → Qualified, with Not qualified / Lost as the two exits.
     status: { type: String, default: "New" },
+
+    // What the CRM itself has seen happen — a meeting booked, a consultation
+    // held, a proposal sent, an advance landed. Nobody types this one, and it
+    // never touches `status`: "" | Meeting booked | Consultation done |
+    // Proposal sent | Negotiation | Won.
+    stage: { type: String, default: "" },
+
+    // When a salesperson last changed `status`.
+    status_changed_at: { type: Date, default: null },
+
+    // The deal, asked once when the first payment is recorded. Rupees per month
+    // or per year without GST; the contract value sent to Meta is worked out of
+    // these three (viralon-payroll/utils/serverTracking.js).
+    billing_type:    { type: String, enum: ["", "monthly", "yearly"], default: "" },
+    amount:          { type: Number, default: null },
+    contract_months: { type: Number, default: null },
 
     // Extra detail the form doesn't ask for.
     city:      { type: String, default: "" },
@@ -65,15 +93,27 @@ const querySchema = new mongoose.Schema(
     meetingDate:  { type: String, default: "" },   // "2026-09-04"
     meetingTime:  { type: String, default: "" },   // "16:30", IST
     meetLink:     { type: String, default: "" },   // the Meet / Zoom URL
+
+    // When the meeting came out of a published slot rather than a phone call,
+    // this is which slot it was — the meeting itself still reads off the
+    // meeting* fields above, so the board needs no special case.
+    slotId:   { type: mongoose.Schema.Types.ObjectId, ref: "BookingSlot", default: null },
+    slotDate: { type: String, default: "" },
+    slotTime: { type: String, default: "" },
     meetingPlace: { type: String, default: "" },   // where to go, for an in-person meeting
 
-    held: { type: String, enum: ["", "held", "noshow"], default: "" },
+    held: { type: String, enum: ["", "held", "noshow", "rescheduled", "cancelled"], default: "" },
 
     // Follow-up material pack.
     matSent:   { type: Boolean, default: false },
     matSentAt: { type: Date, default: null },
 
     lostReason: { type: String, default: "" },
+
+    // Won and handed over: the client record Operations builds brands against.
+    // Set once, by Website → Leads → "Convert to client".
+    clientId:    { type: mongoose.Schema.Types.ObjectId, ref: "Client", default: null },
+    convertedAt: { type: Date, default: null },
 
     // Pre-call homework: which checklist items are ticked.
     prep:      { type: [String], default: [] },

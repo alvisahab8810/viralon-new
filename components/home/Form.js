@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getTracking, fireLead } from "@/utils/leadTracking";
 
 // The one qualifying question all three lead forms ask. Kept identical to
 // utils/leadTracking.js, which the contact page and the blog sidebar read.
@@ -41,23 +42,6 @@ function readSource() {
   return src;
 }
 
-/* Conversion signal. GTM (GTM-TFHSH9W4) is already on every page, so the
-   Google Ads / Meta tags are configured there against this event; gtag/fbq are
-   also called directly in case a pixel is added inline. */
-function fireLead(payload) {
-  if (typeof window === "undefined") return;
-  try {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: "viralon_lead", ...payload });
-    if (typeof window.fbq === "function") window.fbq("track", "Lead");
-    if (typeof window.gtag === "function") {
-      const sendTo = process.env.NEXT_PUBLIC_GADS_LEAD;
-      if (sendTo) window.gtag("event", "conversion", { send_to: sendTo });
-      window.gtag("event", "generate_lead", payload);
-    }
-  } catch { }
-}
-
 export default function Form({ variant = "dark", formType = "Query Form" }) {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
@@ -74,6 +58,7 @@ export default function Form({ variant = "dark", formType = "Query Form" }) {
   const [website, setWebsite] = useState("");   // honeypot — people never see it
   const openedAt = useRef(Date.now());
   const source   = useRef({});
+  const busy     = useRef(false);   // two quick clicks must not make two leads
 
   useEffect(() => { source.current = readSource(); }, []);
 
@@ -107,8 +92,15 @@ export default function Form({ variant = "dark", formType = "Query Form" }) {
       return;
     }
 
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
+      const tracking = await getTracking({
+        email: formData.email,
+        phone: formData.phone,
+        fbclid: source.current.fbclid,
+      });
       const res = await fetch("/api/queries/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -118,14 +110,14 @@ export default function Form({ variant = "dark", formType = "Query Form" }) {
           website,
           elapsed: Date.now() - openedAt.current,
           source: source.current,
+          tracking,
         }),
       });
       const data = await res.json();
       if (data.success) {
-        fireLead({
+        fireLead(tracking, {
           lead_id: data.queryId || "",
           running_ads: formData.runningAds || "",
-          ...source.current,
         });
         setDone(true);
       } else {
@@ -134,6 +126,7 @@ export default function Form({ variant = "dark", formType = "Query Form" }) {
     } catch {
       toast.error("Something went wrong. Please try again.");
     }
+    busy.current = false;
     setSaving(false);
   };
 

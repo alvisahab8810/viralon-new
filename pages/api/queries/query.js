@@ -7,6 +7,7 @@ import { getToken } from "next-auth/jwt";
 import mongoose from "mongoose";
 import dbConnect from "../../../utils/dbConnect";
 import Query from "../../../models/Query";
+import { leadTracking } from "../../../utils/leadTrackingServer";
 import { mailTransport, mailConfigured, MAIL_FROM } from "../../../utils/mailer";
 
 const secret = process.env.NEXTAUTH_SECRET;
@@ -338,6 +339,7 @@ export default async function handler(req, res) {
           landingPage: source?.landingPage || "",
           referrer:    source?.referrer    || "",
         },
+        tracking: leadTracking(req),
       });
 
       recordHit(ip);

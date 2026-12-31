@@ -39,6 +39,17 @@ const LandingLeadSchema = new Schema(
 
     // ---------- Shared / generic ----------
     raw: { type: Schema.Types.Mixed, default: {} },  // stores the raw body
+    // What server tracking needs later, caught at the moment of submit: the IP,
+    // the browser and the Facebook / GA ids exist only while they are on the site.
+    tracking: {
+      event_id:     { type: String, default: "" },
+      fbc:          { type: String, default: "" },
+      fbp:          { type: String, default: "" },
+      ga_client_id: { type: String, default: "" },
+      page_url:     { type: String, default: "" },
+      client_ip:    { type: String, default: "" },
+      user_agent:   { type: String, default: "" },
+    },
     ip: { type: String },
     userAgent: { type: String },
     status: {

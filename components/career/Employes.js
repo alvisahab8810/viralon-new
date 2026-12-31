@@ -14,7 +14,7 @@ export default function Employes() {
             spaceBetween={20}
             // centeredSlides={true}
             loop={true}
-            slidesPerView={5}
+            slidesPerView={4}
             autoplay={{
               delay: 2500,
               disableOnInteraction: false,
@@ -42,7 +42,7 @@ export default function Employes() {
                 spaceBetween: 20,
               },
               1240: {
-                slidesPerView: 5,
+                slidesPerView: 4,
                 spaceBetween: 20,
               },
             }}
@@ -69,28 +69,6 @@ export default function Employes() {
                 <h6 className="emp-desg">Creative Manager</h6>
               </div>
 
-              <div className="quote-bx">
-                <img src="./assets/img/icon/quote.png" alt="Quote Icon"></img>
-              </div>
-            </SwiperSlide>
-            <SwiperSlide className="emp-bx">
-              <div className="employee_card">
-                <img
-                  alt="Employee 2"
-                  height="100"
-                  src="./assets/img/careers/deep.webp"
-                  width="100"
-                />
-
-                <p>
-                  Viralon has been a fantastic place to grow as a video editor.
-                  The supportive environment and opportunities to work on
-                  diverse projects have truly enhanced my creativity and skills.
-                </p>
-
-                <h5 className="marcellus-regular">Deep Sharma</h5>
-                <h6 className="emp-desg">Sr. Motion Graphic Artist</h6>
-              </div>
               <div className="quote-bx">
                 <img src="./assets/img/icon/quote.png" alt="Quote Icon"></img>
               </div>
@@ -182,28 +160,6 @@ export default function Employes() {
                 <h6 className="emp-desg">Crative Manager</h6>
               </div>
 
-              <div className="quote-bx">
-                <img src="./assets/img/icon/quote.png" alt="Quote Icon"></img>
-              </div>
-            </SwiperSlide>
-            <SwiperSlide className="emp-bx">
-              <div className="employee_card">
-                <img
-                  alt="Employee 2"
-                  height="100"
-                  src="./assets/img/careers/deep.webp"
-                  width="100"
-                />
-
-                <p>
-                  Viralon has been a fantastic place to grow as a video editor.
-                  The supportive environment and opportunities to work on
-                  diverse projects have truly enhanced my creativity and skills.
-                </p>
-
-                <h5 className="marcellus-regular">Deep Sharma</h5>
-                <h6 className="emp-desg">Sr. Motion Graphic Artist</h6>
-              </div>
               <div className="quote-bx">
                 <img src="./assets/img/icon/quote.png" alt="Quote Icon"></img>
               </div>

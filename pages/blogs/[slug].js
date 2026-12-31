@@ -14,7 +14,7 @@ import Blog from "@/models/Blog";
 import blogImage from "@/utils/blogImage";
 // The sidebar enquiry asks exactly what the popup form asks and is tracked the
 // same way — same running-ads list, same UTM capture, same conversion event.
-import { readSource, fireLead, RUNNING_ADS, RUNNING_ADS_LABEL } from "@/utils/leadTracking";
+import { readSource, getTracking, fireLead, RUNNING_ADS, RUNNING_ADS_LABEL } from "@/utils/leadTracking";
 
 function slugify(text) {
   return text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").trim();
@@ -105,6 +105,7 @@ export default function BlogDetail({ blog, related }) {
   const [website,     setWebsite]     = useState("");   // honeypot — people never see it
   const queryOpenedAt = useRef(Date.now());
   const querySource   = useRef({});
+  const queryBusy     = useRef(false);   // two quick clicks must not make two leads
   const [commentForm, setCommentForm] = useState({ name: "", email: "", body: "" });
   const [commentSent, setCommentSent] = useState(false);
   const [comments,    setComments]    = useState([]);
@@ -168,8 +169,15 @@ export default function BlogDetail({ blog, related }) {
       setQueryErr("Please tell us if you are running ads at the moment."); return;
     }
 
+    if (queryBusy.current) return;
+    queryBusy.current = true;
     setQueryLoading(true);
     try {
+      const tracking = await getTracking({
+        email,
+        phone: queryForm.phone,
+        fbclid: querySource.current.fbclid,
+      });
       const res = await fetch("/api/queries/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -182,11 +190,12 @@ export default function BlogDetail({ blog, related }) {
           website,
           elapsed: Date.now() - queryOpenedAt.current,
           source: querySource.current,
+          tracking,
         }),
       });
       const data = await res.json();
       if (data.success) {
-        fireLead({ lead_id: data.queryId || "", running_ads: queryForm.runningAds || "", ...querySource.current });
+        fireLead(tracking, { lead_id: data.queryId || "", running_ads: queryForm.runningAds || "" });
         setQuerySent(true);
       } else {
         // A duplicate email or phone comes back with its own wording, which is
@@ -196,6 +205,7 @@ export default function BlogDetail({ blog, related }) {
     } catch {
       setQueryErr("Something went wrong. Please try again.");
     }
+    queryBusy.current = false;
     setQueryLoading(false);
   }
 

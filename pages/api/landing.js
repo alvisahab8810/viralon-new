@@ -1,5 +1,6 @@
 import dbConnect from "@/utils/dbConnect";
 import LandingLeads from "@/models/LandingLeads";
+import { leadTracking } from "@/utils/leadTrackingServer";
 
 function getFormName(formIdentifier) {
   switch (formIdentifier) {
@@ -19,7 +20,8 @@ export default async function handler(req, res) {
     try {
       await dbConnect();
 
-      const data = req.body || {};
+      const { tracking: _sent, ...data } = req.body || {};
+      const tracking = leadTracking(req);
       const formIdentifier = data.formIdentifier || "unknown";
       const formName = getFormName(formIdentifier);
 
@@ -28,13 +30,16 @@ export default async function handler(req, res) {
         formIdentifier,
         formName,
         raw: data,
+        tracking,
+        ip: tracking.client_ip,
+        userAgent: tracking.user_agent,
       });
 
       await lead.save();
 
       return res
         .status(200)
-        .json({ success: true, message: `${formName} submitted successfully!` });
+        .json({ success: true, message: `${formName} submitted successfully!`, queryId: lead._id });
     } catch (error) {
       console.error("Error saving form:", error);
       return res

@@ -2,14 +2,20 @@
 // SEO landing pages (Website → SEO Pages in the payroll admin). Posts into
 // the same queries pipeline as the homepage form, tagged with the page slug
 // so the team knows which landing page converted.
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { readSource, getTracking, fireLead } from "@/utils/leadTracking";
 
 export default function LeadForm({ slug, headline, text }) {
   const [formData, setFormData] = useState({
     name: "", email: "", phone: "", businessName: "",
   });
   const [sending, setSending] = useState(false);
+  const source = useRef({});
+  const busy = useRef(false);   // two quick clicks must not make two leads
+
+  // Where this visitor came from, remembered for the session.
+  useEffect(() => { source.current = readSource(); }, []);
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -20,15 +26,28 @@ export default function LeadForm({ slug, headline, text }) {
       toast.error("Please fill in all required fields.");
       return;
     }
+    if (busy.current) return;
+    busy.current = true;
     setSending(true);
     try {
+      const tracking = await getTracking({
+        email: formData.email,
+        phone: formData.phone,
+        fbclid: source.current.fbclid,
+      });
       const res = await fetch("/api/queries/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, formType: `Landing Page — /${slug}` }),
+        body: JSON.stringify({
+          ...formData,
+          formType: `Landing Page — /${slug}`,
+          source: source.current,
+          tracking,
+        }),
       });
       const data = await res.json();
       if (data.success) {
+        fireLead(tracking, { lead_id: data.queryId || "" });
         toast.success("Your request has been sent. We’ll be in touch soon.");
         setFormData({ name: "", email: "", phone: "", businessName: "" });
       } else {
@@ -37,6 +56,7 @@ export default function LeadForm({ slug, headline, text }) {
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
+      busy.current = false;
       setSending(false);
     }
   };
