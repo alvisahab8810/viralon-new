@@ -19,9 +19,6 @@ import { readSource, getTracking, fireLead, RUNNING_ADS, RUNNING_ADS_LABEL } fro
 function slugify(text) {
   return text.toLowerCase().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").trim();
 }
-function stripMd(text) {
-  return text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(.+?)\*/g, "$1").replace(/_(.+?)_/g, "$1");
-}
 
 function mdToHtml(md) {
   if (!md) return "";
@@ -61,17 +58,88 @@ function mdToHtml(md) {
   return s.replace(/\x02(\d+)\x03/g, (_, i) => stash[+i]);
 }
 
-function extractToc(md) {
-  if (!md) return [];
-  const toc = [];
-  for (const line of md.split("\n")) {
-    const m = line.match(/^(#{2,4})\s+(.+)$/);
-    if (m) {
-      const raw = m[2].trim();
-      toc.push({ level: m[1].length, text: stripMd(raw), id: slugify(raw) });
-    }
+const FAQ_ID = "frequently-asked-questions";
+
+// Some posts open with their own "In this guide" list. The sidebar shows the
+// same thing, so that list is taken out of the article. Only a list made purely
+// of links within the page counts; anything else is left where it is.
+function dropInlineToc(html) {
+  const intro = /<(p|div|h[1-6])\b[^>]*>(?:\s|&nbsp;|<(?:strong|b|em|span)\b[^>]*>)*(?:in this (?:guide|article|post|blog)|table of contents)\s*:?(?:\s|&nbsp;|<\/(?:strong|b|em|span)>|:)*<\/\1>\s*(?=<(ol|ul)\b)/i;
+  const m = html.match(intro);
+  if (!m) return html;
+
+  const from = m.index + m[0].length;
+  const tags = new RegExp("<(/?)" + m[2] + "\\b[^>]*>", "gi");
+  tags.lastIndex = from;
+  let depth = 0;
+  let end = -1;
+  for (let t = tags.exec(html); t; t = tags.exec(html)) {
+    depth += t[1] ? -1 : 1;
+    if (depth === 0) { end = tags.lastIndex; break; }
   }
-  return toc;
+  if (end < 0) return html;
+
+  const list  = html.slice(from, end);
+  const items = (list.match(/<li\b/gi) || []).length;
+  const links = (list.match(/<a\b[^>]*\shref\s*=\s*["']#/gi) || []).length;
+  if (!items || links < items) return html;
+  return html.slice(0, m.index) + html.slice(end);
+}
+
+// Reads the headings out of the finished HTML (posts are written in HTML or in
+// markdown, both end up here), gives an id to those without one, and returns
+// the article together with its contents list.
+function buildArticle(fullHtml, hasFaqs) {
+  const html = dropInlineToc(fullHtml);
+  const toc  = [];
+  const used = new Set([FAQ_ID]);
+  const idOf = attrs => {
+    const m = attrs.match(/\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    return m ? (m[1] || m[2] || "").trim() : "";
+  };
+  const heading = /<h([2-4])\b([^>]*)>([\s\S]*?)<\/h\1>/gi;
+  for (const m of html.matchAll(heading)) used.add(idOf(m[2]));
+
+  const seen = new Set();
+  const out = html.replace(heading, (whole, level, attrs, inner) => {
+    // Tags go, entities stay: the text is printed as HTML in the list.
+    const text = inner.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) return whole;
+
+    const own = idOf(attrs);
+    let id = own;
+    if (!own || seen.has(own)) {
+      const base = slugify(text.replace(/&[#\w]+;/g, " ").trim()) || "section";
+      id = base;
+      for (let n = 2; used.has(id); n++) id = base + "-" + n;
+      used.add(id);
+    }
+    seen.add(id);
+    toc.push({ level: Number(level), text, id });
+    if (id === own) return whole;
+    const rest = attrs.replace(/\sid\s*=\s*(?:"[^"]*"|'[^']*')/i, "");
+    return "<h" + level + rest + ' id="' + id + '">' + inner + "</h" + level + ">";
+  });
+
+  if (!toc.length) return { html: fullHtml, toc };
+  if (hasFaqs) toc.push({ level: 2, text: "Frequently Asked Questions", id: FAQ_ID });
+  return { html: out, toc };
+}
+
+function TocList({ toc, activeId, onPick, listRef }) {
+  return (
+    <ul className="bdd-toc-list" ref={listRef}>
+      {toc.map(item => (
+        <li key={item.id} className={`bdd-toc-item bdd-toc-l${item.level}${activeId === item.id ? " active" : ""}`}>
+          <a
+            href={`#${item.id}`}
+            onClick={e => { e.preventDefault(); onPick(item.id); }}
+            dangerouslySetInnerHTML={{ __html: item.text }}
+          />
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function readTime(content) {
@@ -110,8 +178,12 @@ export default function BlogDetail({ blog, related }) {
   const [commentSent, setCommentSent] = useState(false);
   const [comments,    setComments]    = useState([]);
 
-  const toc  = useMemo(() => extractToc(blog?.content || ""), [blog?.content]);
-  const html = useMemo(() => mdToHtml(blog?.content),         [blog?.content]);
+  const tocList = useRef(null);
+  const hasFaqs = !!blog?.faqs?.some(f => f.question);
+  const { html, toc } = useMemo(
+    () => buildArticle(mdToHtml(blog?.content), hasFaqs),
+    [blog?.content, hasFaqs]
+  );
 
   // Where this visitor came from, remembered for the session.
   useEffect(() => { querySource.current = readSource(); }, []);
@@ -125,23 +197,46 @@ export default function BlogDetail({ blog, related }) {
       .catch(() => {});
   }, [blog?.slug]);
 
-  // Scroll spy for ToC
+  // Marks the section being read: the last heading that has passed the header.
   useEffect(() => {
     if (!toc.length) return;
-    const obs = new IntersectionObserver(
-      entries => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActiveId(e.target.id);
-        }
-      },
-      { rootMargin: "-10% 0px -75% 0px" }
-    );
-    toc.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = "";
+      for (const { id } of toc) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top > 90) break;
+        current = id;
+      }
+      setActiveId(current || toc[0].id);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [toc]);
+
+  // A long list scrolls inside its card; keep the marked entry in sight.
+  useEffect(() => {
+    const list = tocList.current;
+    const item = list?.querySelector(".active");
+    if (!item) return;
+    const box = list.getBoundingClientRect();
+    const row = item.getBoundingClientRect();
+    if (row.top < box.top) list.scrollTop -= box.top - row.top;
+    else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
+  }, [activeId]);
+
+  function goTo(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   if (!blog) return null;
 
@@ -298,6 +393,17 @@ export default function BlogDetail({ blog, related }) {
                 <p className="bdd-summary">{blog.summary}</p>
               )}
 
+              {/* Contents on phones, where the sidebar drops below the post */}
+              {toc.length > 0 && (
+                <details className="bdd-toc-card bdd-toc-mobile">
+                  <summary className="bdd-toc-heading">
+                    <span className="bdd-toc-icon">☰</span> Table of Contents
+                    <MdExpandMore size={20} className="bdd-toc-chevron" />
+                  </summary>
+                  <TocList toc={toc} activeId={activeId} onPick={goTo} />
+                </details>
+              )}
+
               {/* Content */}
               <div className="blog-detail-content" dangerouslySetInnerHTML={{ __html: html }} />
 
@@ -369,19 +475,11 @@ export default function BlogDetail({ blog, related }) {
 
               {/* Table of Contents */}
               {toc.length > 0 && (
-                <div className="bdd-toc-card">
+                <div className="bdd-toc-card bdd-toc-side">
                   <h4 className="bdd-toc-heading">
                     <span className="bdd-toc-icon">☰</span> Table of Contents
                   </h4>
-                  <ul className="bdd-toc-list">
-                    {toc.map((item, idx) => (
-                      <li key={idx} className={`bdd-toc-item bdd-toc-l${item.level}${activeId === item.id ? " active" : ""}`}>
-                        <a href={`#${item.id}`} onClick={e => { e.preventDefault(); document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                          {item.text}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  <TocList toc={toc} activeId={activeId} onPick={goTo} listRef={tocList} />
                 </div>
               )}
 
@@ -471,7 +569,7 @@ export default function BlogDetail({ blog, related }) {
 
         {/* ── FAQs — accordion ── */}
         {blog.faqs?.filter(f => f.question).length > 0 && (
-          <div className="blog-faqs">
+          <div className="blog-faqs" id={FAQ_ID}>
             <div className="container">
               <h2 className="blog-faqs-title">Frequently Asked Questions</h2>
               <div className="bdd-accordion">

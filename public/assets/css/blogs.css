@@ -1323,28 +1323,28 @@
 .blogs-list-section .latest-blogs-all { color: #fff !important; }
 
 /* ==========================================================================
-   Blog detail — dark theme
+   Blog detail — light theme
    --------------------------------------------------------------------------
-   Everything above this line was written for a white page. The post now runs
-   on the site's own dark ground, so the colours are restated here rather than
-   edited in place: the light rules stay intact for anything still using them,
-   and this block repaints the detail page only. Palette matches the listing —
-   #0E0920 ground, #2C1C52 cards, #8668FF badges, #FE4601 the one accent.
+   The post runs on a white page; the listing and the rest of the site stay
+   dark. Everything here is scoped to .blog-detail-page. Palette: white ground,
+   #8668FF badges, #FE4601 the one accent.
    ========================================================================== */
 
 .blog-detail-page {
-  --bdd-bg:    #0E0920;
-  --bdd-card:  #2C1C52;
-  --bdd-line:  rgba(255, 255, 255, 0.1);
-  --bdd-text:  #ffffff;
-  --bdd-muted: rgba(255, 255, 255, 0.62);
-  --bdd-faint: rgba(255, 255, 255, 0.42);
+  --bdd-bg:    #ffffff;
+  --bdd-card:  #ffffff;
+  --bdd-tint:  #FFF5F1;
+  --bdd-line:  #E4E7EC;
+  --bdd-text:  #0B0B0F;
+  --bdd-muted: #4B5563;
+  --bdd-faint: #8A91A0;
   background: var(--bdd-bg);
   color: var(--bdd-text);
 }
 
 /* -- the post itself -- */
-.blog-detail-page .bdd-hero-placeholder { background: var(--bdd-card); }
+/* Without a picture the header is followed straight by the post. */
+.blog-detail-page .bdd-hero-placeholder { height: 0; }
 
 .blog-detail-page .bl-back-btn,
 .blog-detail-page .bdd-title,
@@ -1359,8 +1359,6 @@
   color: var(--bdd-text);
 }
 
-.blog-detail-page .bl-back-btn { border-color: var(--bdd-line); }
-.blog-detail-page .bl-back-btn:hover { background: rgba(255, 255, 255, 0.06); }
 
 .blog-detail-page .bdd-meta-item,
 .blog-detail-page .blog-detail-content,
@@ -1370,26 +1368,26 @@
 }
 
 .blog-detail-page .bdd-summary {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bdd-tint);
   border-left-color: var(--bl-primary);
   color: var(--bdd-text);
 }
 
-.blog-detail-page .blog-detail-content a { color: #A98BFF; }
+.blog-detail-page .blog-detail-content a { color: #6D4AFF; }
 
 .blog-detail-page .blog-detail-content blockquote {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bdd-tint);
   border-left-color: var(--bl-primary);
   color: var(--bdd-muted);
 }
 
 .blog-detail-page .blog-detail-content code {
-  background: rgba(134, 104, 255, 0.16);
-  color: #D6C9FF;
+  background: #F1EDFF;
+  color: #5B3FD6;
 }
 
 .blog-detail-page .blog-detail-content pre {
-  background: #160E30;
+  background: #F7F5FF;
   color: var(--bdd-text);
 }
 
@@ -1402,12 +1400,12 @@
 
 .blog-detail-page .blog-detail-content table th,
 .blog-detail-page .blog-detail-content table td {
-  border-color: var(--bdd-line);
+  border-color: var(--bdd-line) !important; /* pasted tables bring their own inline */
   color: var(--bdd-muted);
 }
 
 .blog-detail-page .blog-detail-content table th {
-  background: rgba(255, 255, 255, 0.05);
+  background: #F7F5FF;
 }
 
 /* -- badges and tags -- */
@@ -1419,7 +1417,7 @@
 
 .blog-detail-page .blog-detail-tag,
 .blog-detail-page .bdd-tag-link {
-  background: rgba(255, 255, 255, 0.06);
+  background: #F3F4F6;
   border-color: var(--bdd-line);
   color: var(--bdd-muted) !important;
 }
@@ -1434,7 +1432,7 @@
 .blog-detail-page .bdd-toc-card {
   background: var(--bdd-card);
   border-color: var(--bdd-line);
-  box-shadow: none;
+  box-shadow: 0 2px 14px rgba(16, 24, 40, 0.07);
 }
 
 .blog-detail-page .bdd-toc-heading {
@@ -1442,16 +1440,55 @@
   color: var(--bdd-text);
 }
 
-.blog-detail-page .bdd-toc-list a { color: var(--bdd-muted); }
-.blog-detail-page .bdd-toc-list a:hover { color: var(--bdd-text); }
-.blog-detail-page .bdd-toc-item.active a { color: var(--bl-primary); }
-.blog-detail-page .bdd-toc-list::-webkit-scrollbar-thumb { background: var(--bdd-line); }
+.blog-detail-page .bdd-toc-item a { color: var(--bdd-muted); border-left-width: 3px; border-radius: 0 6px 6px 0; }
+.blog-detail-page .bdd-toc-item a:hover,
+.blog-detail-page .bdd-toc-item.active a {
+  background: var(--bdd-tint);
+  border-left-color: var(--bl-primary);
+  color: var(--bl-primary);
+}
+.blog-detail-page .bdd-toc-list::-webkit-scrollbar-thumb { background: #CBD0DA; }
+
+/* The card and the enquiry form below it stay on screen together, so the list
+   takes the height the form leaves over and scrolls inside. */
+.blog-detail-page .bdd-sidebar { top: 24px; }
+.blog-detail-page .bdd-toc-side .bdd-toc-list { max-height: clamp(170px, calc(100vh - 635px), 380px); }
+
+/* Laptops too short for both: the column itself scrolls, so the form's button
+   can still be reached. */
+@media (min-width: 861px) and (max-height: 805px) {
+  .blog-detail-page .bdd-sidebar {
+    margin-right: -8px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    padding-right: 8px;
+    scrollbar-width: thin;
+  }
+  .blog-detail-page .bdd-sidebar > * { flex-shrink: 0; }
+}
+
+/* On phones it is a closed bar above the article instead. */
+.blog-detail-page .bdd-toc-mobile { display: none; margin: 0 0 24px; padding: 14px 16px; }
+.blog-detail-page .bdd-toc-mobile > summary { border-bottom: 0; cursor: pointer; list-style: none; margin: 0; padding: 0; }
+.blog-detail-page .bdd-toc-mobile > summary::-webkit-details-marker { display: none; }
+.blog-detail-page .bdd-toc-mobile .bdd-toc-list { border-top: 1px solid var(--bdd-line); margin-top: 12px; max-height: 320px; padding-top: 10px; }
+.blog-detail-page .bdd-toc-chevron { margin-left: auto; transition: transform 0.2s; }
+.blog-detail-page .bdd-toc-mobile[open] .bdd-toc-chevron { transform: rotate(180deg); }
+
+@media (max-width: 860px) {
+  .blog-detail-page .bdd-toc-mobile { display: block; }
+  .blog-detail-page .bdd-toc-side { display: none; }
+}
+
+/* A little air above a heading when it is jumped to. */
+.blog-detail-page .blog-detail-content [id],
+.blog-detail-page .blog-faqs { scroll-margin-top: 32px; }
 
 /* -- sidebar: the enquiry card -- */
 .blog-detail-page .bdd-reach-card {
   background: var(--bdd-card);
   border-color: var(--bdd-line);
-  box-shadow: none;
+  box-shadow: 0 2px 14px rgba(16, 24, 40, 0.07);
 }
 
 /* The picture sits on top of the card as a block of its own. */
@@ -1474,7 +1511,7 @@
 }
 
 .blog-detail-page .bdd-reach-title {
-  border-bottom-color: rgba(255, 255, 255, 0.18);
+  border-bottom-color: var(--bdd-line);
   color: var(--bdd-text);
   padding-bottom: 6px;
 }
@@ -1484,7 +1521,7 @@
 .blog-detail-page .bdd-reach-form input,
 .blog-detail-page .bdd-reach-select,
 .blog-detail-page .bdd-phone-wrap {
-  background: rgba(255, 255, 255, 0.06);
+  background: #ffffff;
   border-color: var(--bdd-line);
   color: var(--bdd-text);
 }
@@ -1500,9 +1537,8 @@
   box-shadow: 0 0 0 3px rgba(254, 70, 1, 0.14);
 }
 
-/* A native dropdown paints its own list, so the options need the dark too. */
 .blog-detail-page .bdd-reach-select option {
-  background: #19132F;
+  background: #ffffff;
   color: var(--bdd-text);
 }
 
@@ -1511,7 +1547,7 @@
 
 .blog-detail-page .bdd-field input,
 .blog-detail-page .bdd-field textarea {
-  background: rgba(255, 255, 255, 0.06);
+  background: #ffffff;
   border-color: var(--bdd-line);
   color: var(--bdd-text);
 }
@@ -1545,7 +1581,7 @@
 }
 
 .blog-detail-page .bdd-faq-item.open { border-color: rgba(254, 70, 1, 0.45); }
-.blog-detail-page .bdd-faq-trigger:hover { background: rgba(255, 255, 255, 0.04); }
+.blog-detail-page .bdd-faq-trigger:hover { background: var(--bdd-tint); }
 .blog-detail-page .bdd-faq-q { color: var(--bdd-text); }
 .blog-detail-page .bdd-faq-chevron { color: var(--bdd-muted); }
 .blog-detail-page .bdd-faq-answer,
@@ -1557,23 +1593,23 @@
 
 .blog-detail-page .bl-card {
   background: var(--bdd-card);
-  border-color: var(--bdd-line);
-  box-shadow: none;
+  border: 1px solid var(--bdd-line);
+  box-shadow: none; /* the carousel would cut a shadow off */
 }
 
-.blog-detail-page .bl-card:hover { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+.blog-detail-page .bl-card:hover { border-color: var(--bl-primary); box-shadow: none; }
 .blog-detail-page .bl-card-title { color: var(--bdd-text); }
-.blog-detail-page .bl-card-cat { color: #A98BFF; }
+.blog-detail-page .bl-card-cat { color: #6D4AFF; }
 .blog-detail-page .bl-card-summary { color: var(--bdd-muted); }
 .blog-detail-page .bl-card-footer { border-top-color: var(--bdd-line); }
 .blog-detail-page .bl-card-author { color: var(--bdd-muted); }
 .blog-detail-page .bl-card-date { color: var(--bdd-faint); }
-.blog-detail-page .bl-card-img-placeholder { background: rgba(255, 255, 255, 0.06); }
+.blog-detail-page .bl-card-img-placeholder { background: #F3F4F6; }
 
 /* -- the strip above the title: it was a pale pink bar on a white page -- */
 .blog-detail-page .blg-top-row {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--bdd-line);
+  background: var(--bdd-tint);
+  border: 1px solid #FFE3D8;
   border-radius: 8px;
   margin-bottom: 18px;
   padding: 8px 10px 8px 14px;
@@ -1618,7 +1654,7 @@
 
 /* The arrow is drawn as a background image, so only the colour is restated. */
 .blog-detail-page .bdd-reach-form .bdd-reach-select {
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: #ffffff;
   background-position: right 12px center;
 }
 
